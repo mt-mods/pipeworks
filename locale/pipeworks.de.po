@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: pipeworks\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-23 01:45+0000\n"
-"PO-Revision-Date: 2026-12-07 15:41+0000\n"
+"PO-Revision-Date: 2026-12-08 03:59+0000\n"
 "Last-Translator: Wuzzy <Wuzzy@disroot.org>\n"
 "Language-Team: German <https://translate.luanti.ch/projects/mt-mods/"
 "pipeworks/de/>\n"
@@ -350,7 +350,7 @@ msgstr "Blockbrecher"
 
 #: wielder.lua:302
 msgid "Deployer"
-msgstr ""
+msgstr "Platzierer"
 
 #: wielder.lua:338
 msgid "Dispenser"
