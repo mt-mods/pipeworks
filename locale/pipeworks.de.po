@@ -7,114 +7,116 @@ msgstr ""
 "Project-Id-Version: pipeworks\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-23 01:45+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-07 05:55+0000\n"
+"Last-Translator: Wuzzy <Wuzzy@disroot.org>\n"
+"Language-Team: German <https://translate.luanti.ch/projects/mt-mods/"
+"pipeworks/de/>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #: autocrafter.lua:182
 msgid "'@1' Autocrafter (@2)"
-msgstr ""
+msgstr "„@1“-Automatikfertiger (@2)"
 
 #: autocrafter.lua:315
 msgid "Unconfigured Autocrafter"
-msgstr ""
+msgstr "Nicht konfigurierter Automatikfertiger"
 
 #: autocrafter.lua:362
 msgid "Input inventory"
-msgstr ""
+msgstr "Eingangsinventar"
 
 #: autocrafter.lua:363
 msgid "Recipe"
-msgstr ""
+msgstr "Rezept"
 
 #: autocrafter.lua:364
 msgid "Output preview"
-msgstr ""
+msgstr "Ausgangsvorschau"
 
 #: autocrafter.lua:366
 msgid "Crafted items"
-msgstr ""
+msgstr "Gefertigte Gegenstände"
 
 #: autocrafter.lua:367 filter-injector.lua:22 tubes/signal.lua:86 tubes/teleport.lua:185 wielder.lua:18
 msgid "Digiline Channel"
-msgstr ""
+msgstr "Digiline-Kanal"
 
 #: autocrafter.lua:372
 msgid "Output all items"
-msgstr ""
+msgstr "Alle Gegenstände erzeugen"
 
 #: autocrafter.lua:373
 msgid "Keep non-consumables"
-msgstr ""
+msgstr "Nicht Verbrauchbares behalten"
 
 #: autocrafter.lua:374
 msgid "Keep all items"
-msgstr ""
+msgstr "Alle Gegenstände behalten"
 
 #: autocrafter.lua:631
 msgid "Autocrafter"
-msgstr ""
+msgstr "Automatikfertiger"
 
 #: devices.lua:143
 msgid "Pump/Intake Module"
-msgstr ""
+msgstr "Pumpe/Einlassmodul"
 
 #: devices.lua:191 devices.lua:243
 msgid "Valve"
-msgstr ""
+msgstr "Ventil"
 
 #: devices.lua:295
 msgid "Decorative grating"
-msgstr ""
+msgstr "Dekoratives Gitter"
 
 #: devices.lua:334 devices.lua:369
 msgid "Spigot outlet"
-msgstr ""
+msgstr "Ausflusshahn"
 
 #: devices.lua:434 devices.lua:458
 msgid "Airtight Pipe entry/exit"
-msgstr ""
+msgstr "Luftdichter Rohrein-/ausgang"
 
 #: devices.lua:491
 msgid "Flow Sensor"
-msgstr ""
+msgstr "Flusssensor"
 
 #: devices.lua:534
 msgid "Flow sensor (on)"
-msgstr ""
+msgstr "Flusssensor (ein)"
 
 #: devices.lua:589
 msgid "empty"
-msgstr ""
+msgstr "leer"
 
 #: devices.lua:594
 msgid "@1% full"
-msgstr ""
+msgstr "@1% voll"
 
 #: devices.lua:600
 msgid "Expansion Tank (@1)"
-msgstr ""
+msgstr "Erweiterungstank (@1)"
 
 #: devices.lua:632
 msgid "Fluid Storage Tank (@1)"
-msgstr ""
+msgstr "Flüssiglagertank (@1)"
 
 #: devices.lua:669 devices.lua:708
 msgid "Fountainhead"
-msgstr ""
+msgstr "Brunnenkopf"
 
 #: devices.lua:762 devices.lua:788
 msgid "Straight-only Pipe"
-msgstr ""
+msgstr "Nur-geradeaus-Rohr"
 
 #: filter-injector.lua:6 filter-injector.lua:389
 msgid "@1 Filter-Injector"
-msgstr ""
+msgstr "@1 Filter-Injektor"
 
 #: filter-injector.lua:8
 msgid "(slot #@1 next)"
@@ -122,227 +124,229 @@ msgstr ""
 
 #: filter-injector.lua:14
 msgid "Mode: Priority"
-msgstr ""
+msgstr "Modus: Priorität"
 
 #: filter-injector.lua:14
 msgid "Mode: Random"
-msgstr ""
+msgstr "Modus: Zufall"
 
 #: filter-injector.lua:14
 msgid "Mode: Round-Robin"
-msgstr ""
+msgstr "Modus: Rundlauf"
 
 #: filter-injector.lua:24 filter-injector.lua:32
 msgid "Item Tags"
-msgstr ""
+msgstr "Gegenstandsetiketten"
 
 #: filter-injector.lua:30
 msgid "Filtered items"
-msgstr ""
+msgstr "Gefilterte Gegenstände"
 
 #: filter-injector.lua:39
 msgid "Exact match"
-msgstr ""
+msgstr "Exakter Treffer"
 
 #: filter-injector.lua:373
 msgid "Itemwise"
-msgstr ""
+msgstr "Gegenstandsweise"
 
 #: filter-injector.lua:378
 msgid "Stackwise"
-msgstr ""
+msgstr "Stapelweise"
 
 #: filter-injector.lua:383
 msgid "Digiline"
-msgstr ""
+msgstr "Digiline"
 
 #: fs_helpers.lua:17
 msgid "Allow splitting incoming stacks from tubes"
-msgstr ""
+msgstr "Aufteilung der eingehenden Stapel aus Rohren erlauben"
 
 #: pipes.lua:41 pipes.lua:45
 msgid "Pipe Segment"
-msgstr ""
+msgstr "Rohrsegment"
 
 #: pipes.lua:154
 msgid "Pipe Segment (legacy)"
-msgstr ""
+msgstr "Rohrsegment (veraltet)"
 
 #: trashcan.lua:6 trashcan.lua:12 trashcan.lua:35
 msgid "Trash Can"
-msgstr ""
+msgstr "Mülleimer"
 
 #: tubes/embedded_tube.lua:66
 msgid "Airtight steelblock embedded tube"
-msgstr ""
+msgstr "Luftdichtes in Stahlblock eingebettetes Rohr"
 
 #: tubes/lua.lua:915
 msgid "Lua controlled Tube"
-msgstr ""
+msgstr "Luagesteuertes Rohr"
 
 #: tubes/pane_embedded_tube.lua:18
 msgid "Airtight panel embedded tube"
-msgstr ""
+msgstr "Luftdichtes in Paneel eingebettetes Rohr"
 
 #: tubes/registration.lua:227
 msgid "Pneumatic tube segment (legacy)"
-msgstr ""
+msgstr "Pneumatikrohrsegment (veraltet)"
 
 #: tubes/routing.lua:3
 msgid "Pneumatic tube segment"
-msgstr ""
+msgstr "Pneumatikrohrsegment"
 
 #: tubes/routing.lua:45
 msgid "Broken Tube"
-msgstr ""
+msgstr "Kaputtes Rohr"
 
 #: tubes/routing.lua:79
 msgid "Broken tubes may be a bit sharp. Perhaps try with a hammer?"
 msgstr ""
+"Kaputte Rohre können etwas scharf sein. Versuchen Sie es vielleicht mit "
+"einem Hammer."
 
 #: tubes/routing.lua:100
 msgid "This tube cannot be repaired."
-msgstr ""
+msgstr "Dieses Rohr kann nicht repariert werden."
 
 #: tubes/routing.lua:121
 msgid "High Priority Tube Segment"
-msgstr ""
+msgstr "Hochprioritätsrohrsegment"
 
 #: tubes/routing.lua:135
 msgid "Accelerating Pneumatic Tube Segment"
-msgstr ""
+msgstr "Beschleunigungspneumatikrohrsegment"
 
 #: tubes/routing.lua:152
 msgid "Crossing Pneumatic Tube Segment"
-msgstr ""
+msgstr "Kreuzungspneumatikrohrsegment"
 
 #: tubes/routing.lua:174
 msgid "One way tube"
-msgstr ""
+msgstr "Einbahnrohr"
 
 #: tubes/signal.lua:18
 msgid "Detecting Pneumatic Tube Segment on"
-msgstr ""
+msgstr "Erkennungspneumatikrohrsegment ein"
 
 #: tubes/signal.lua:54
 msgid "Detecting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Erkennungspneumatikrohrsegment"
 
 #: tubes/signal.lua:85
 msgid "Digiline Detecting Tube"
-msgstr ""
+msgstr "Digiline-Erkennungsrohr"
 
 #: tubes/signal.lua:89
 msgid "Digiline Detecting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Digiline-Erkennungspneumatikrohrsegment"
 
 #: tubes/signal.lua:139
 msgid "Conducting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Leitendes Pneumatikrohrsegment"
 
 #: tubes/signal.lua:153
 msgid "Conducting Pneumatic Tube Segment on"
-msgstr ""
+msgstr "Leitendes Pneumatikrohrsegment ein"
 
 #: tubes/signal.lua:177
 msgid "Digiline Conducting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Digiline-leitendes Pneumatikrohrsegment"
 
 #: tubes/signal.lua:195
 msgid "Mesecon and Digiline Conducting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Mesecon- und Digiline-leitendes Pneumatikrohrsegment"
 
 #: tubes/signal.lua:212
 msgid "Mesecon and Digiline Conducting Pneumatic Tube Segment on"
-msgstr ""
+msgstr "Mesecon- und Digiline-leitendes Pneumatikrohrsegment ein"
 
 #: tubes/sorting.lua:29
 msgid "Sorting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Sortierpneumatikrohrsegment"
 
 #: tubes/sorting.lua:81
 msgid "Sorting pneumatic tube"
-msgstr ""
+msgstr "Sortierpneumatikrohr"
 
 #: tubes/tags.lua:8
 msgid "Separate multiple tags using commas."
-msgstr ""
+msgstr "Mehrere Etiketten mit Kommas trennen."
 
 #: tubes/tags.lua:9
 msgid "Use \"<none>\" to match items without tags."
-msgstr ""
+msgstr "„<none>“ benutzen, um Gegenstände ohne Etiketten zu finden."
 
 #: tubes/tags.lua:35
 msgid "Tag Sorting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Etikettensortierendes Pneumatikrohrsegment"
 
 #: tubes/tags.lua:92
 msgid "Tag sorting pneumatic tube"
-msgstr ""
+msgstr "Etikettensortierendes Pneumatikrohr"
 
 #: tubes/teleport.lua:174
 msgid "Channels are public by default"
-msgstr ""
+msgstr "Kanäle sind standardmäßig öffentlich"
 
 #: tubes/teleport.lua:175
 msgid "Use <player>:<channel> for fully private channels"
-msgstr ""
+msgstr "<Spieler>:<Kanal> benutzen für völlig private Kanäle"
 
 #: tubes/teleport.lua:176
 msgid "Use <player>;<channel> for private receivers"
-msgstr ""
+msgstr "<Spieler>;<Kanal> für private Empfänger benutzen"
 
 #: tubes/teleport.lua:181
 msgid "Teleporting Tube"
-msgstr ""
+msgstr "Teleportationsrohr"
 
 #: tubes/teleport.lua:182
 msgid "Channel"
-msgstr ""
+msgstr "Kanal"
 
 #: tubes/teleport.lua:183
 msgid "Receive"
-msgstr ""
+msgstr "Empfangen"
 
 #: tubes/teleport.lua:191
 msgid "Unconfigured Teleporting Tube"
-msgstr ""
+msgstr "Nicht konfigurertes Teleportationsrohr"
 
 #: tubes/teleport.lua:195
 msgid "Teleporting Tube @1 on '@2'"
-msgstr ""
+msgstr "Teleportationsrohr @1 an „@2“"
 
 #: tubes/teleport.lua:216
 msgid "Sorry, channel '@1' is reserved for exclusive use by @2"
-msgstr ""
+msgstr "Tschuldigung, Kanal „@1“ ist exklusiv von @2 reserviert"
 
 #: tubes/teleport.lua:220
 msgid "Sorry, receiving from channel '@1' is reserved for @2"
-msgstr ""
+msgstr "Tschuldigung, der Empfang von Kanal „@1“ ist für @2 reserviert"
 
 #: tubes/teleport.lua:347
 msgid "Teleporting Pneumatic Tube Segment"
-msgstr ""
+msgstr "Teleportationspneumatikrohrsegment"
 
 #: tubes/vacuum.lua:55
 msgid "Vacuuming Pneumatic Tube Segment"
-msgstr ""
+msgstr "Saugpneumatikrohrsegment"
 
 #: tubes/vacuum.lua:79 tubes/vacuum.lua:83
 msgid "Adjustable Vacuuming Tube"
-msgstr ""
+msgstr "Anpassbares Saugrohr"
 
 #: tubes/vacuum.lua:80
 msgid "Radius"
-msgstr ""
+msgstr "Radius"
 
 #: tubes/vacuum.lua:98 tubes/vacuum.lua:113
 msgid "Adjustable Vacuuming Tube (@1m)"
-msgstr ""
+msgstr "Anpassbares Saugrohr (@1m)"
 
 #: wielder.lua:240
 msgid "Node Breaker"
-msgstr ""
+msgstr "Blockbrecher"
 
 #: wielder.lua:302
 msgid "Deployer"
@@ -350,4 +354,4 @@ msgstr ""
 
 #: wielder.lua:338
 msgid "Dispenser"
-msgstr ""
+msgstr "Spender"
