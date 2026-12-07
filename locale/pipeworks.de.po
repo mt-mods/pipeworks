@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: pipeworks\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-23 01:45+0000\n"
-"PO-Revision-Date: 2026-12-07 05:55+0000\n"
+"PO-Revision-Date: 2026-12-07 15:41+0000\n"
 "Last-Translator: Wuzzy <Wuzzy@disroot.org>\n"
 "Language-Team: German <https://translate.luanti.ch/projects/mt-mods/"
 "pipeworks/de/>\n"
@@ -120,7 +120,7 @@ msgstr "@1 Filter-Injektor"
 
 #: filter-injector.lua:8
 msgid "(slot #@1 next)"
-msgstr ""
+msgstr "(Platz #@1 als Nächster)"
 
 #: filter-injector.lua:14
 msgid "Mode: Priority"
