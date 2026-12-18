@@ -2,17 +2,30 @@ local S = core.get_translator("pipeworks")
 local fs_helpers = pipeworks.fs_helpers
 local use_tags = pipeworks.enable_item_tags
 
+local SEQMODE_PRIORITY        = 0
+local SEQMODE_RANDOM          = 1
+local SEQMODE_ROTATION        = 2
+local SEQMODE_FILTER_PRIORITY = 3
+local SEQMODE_FILTER_RANDOM   = 4
+local SEQMODE_FILTER_ROTATION = 5
+
 local function set_filter_infotext(data, meta)
 	local infotext = S("@1 Filter-Injector", data.wise_desc)
-	if meta:get_int("slotseq_mode") == 2 then
-		infotext = infotext .. " "..S("(slot #@1 next)", meta:get_int("slotseq_index"))
+	local slotseq_mode = meta:get_int("slotseq_mode")
+	local slotseq_index = meta:get_int("slotseq_index")
+	if slotseq_mode == SEQMODE_ROTATION then
+		infotext = infotext .. " " .. S("(slot #@1 next)", slotseq_index)
+	elseif slotseq_mode == SEQMODE_FILTER_ROTATION then
+		infotext = infotext .. " " .. S("(filter slot #@1 next)", slotseq_index)
 	end
 	meta:set_string("infotext", infotext)
 end
 
 local slotseq_modes = {
-	S("Mode: Priority"), S("Mode: Random"), S("Mode: Round-Robin")
+	S("Mode: Priority"), S("Mode: Random"), S("Mode: Round-Robin"),
+	S("Mode: Filter Priority"), S("Mode: Filter Random"), S("Mode: Filter Round-Robin")
 }
+
 local function set_filter_formspec(data, meta)
 	local formspec
 	if data.digiline then
@@ -117,16 +130,22 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		if t_msg == "table" then
 			local slotseq = msg.slotseq
 			local t_slotseq = type(slotseq)
-			if t_slotseq == "number" and slotseq >= 0 and slotseq <= 2 then
+			if t_slotseq == "number" and slotseq >= 0 and slotseq <= 5 then
 				slotseq_mode = slotseq
 			elseif t_slotseq == "string" then
 				slotseq = string.lower(slotseq)
 				if slotseq == "priority" then
-					slotseq_mode = 0
+					slotseq_mode = SEQMODE_PRIORITY
 				elseif slotseq == "random" then
-					slotseq_mode = 1
+					slotseq_mode = SEQMODE_RANDOM
 				elseif slotseq == "rotation" then
-					slotseq_mode = 2
+					slotseq_mode = SEQMODE_ROTATION
+				elseif slotseq == "filter_priority" then
+					slotseq_mode = SEQMODE_FILTER_PRIORITY
+				elseif slotseq == "filter_random" then
+					slotseq_mode = SEQMODE_FILTER_RANDOM
+				elseif slotseq == "filter_rotation" then
+					slotseq_mode = SEQMODE_FILTER_ROTATION
 				end
 			end
 
@@ -218,53 +237,61 @@ local function punch_filter(data, filtpos, filtnode, msg)
 	end
 	if fromtube.before_filter then fromtube.before_filter(frompos) end
 
+	local function doesMatch(stack, filterfor)
+		local matches
+		if filterfor == "" then
+			matches = stack:get_name() ~= ""
+		else
+			local fname = filterfor.name
+			local fgroup = filterfor.group
+			local fwear = filterfor.wear
+			local fmetadata = filterfor.metadata
+			matches = (not fname                                             -- If there's a name filter,
+					   or stack:get_name() == fname)                         --  it must match.
+
+					  and (not fgroup                                        -- If there's a group filter,
+						   or (type(fgroup) == "string"                      --  it must be a string
+							   and core.get_item_group(                  --  and it must match.
+											stack:get_name(), fgroup) ~= 0))
+
+					  and (not fwear                                         -- If there's a wear filter:
+						   or (type(fwear) == "number"                       --  If it's a number,
+							   and stack:get_wear() == fwear)                --   it must match.
+						   or (type(fwear) == "table"                        --  If it's a table:
+							   and (not fwear[1]                             --   If there's a lower bound,
+									or (type(fwear[1]) == "number"           --    it must be a number
+										and fwear[1] <= stack:get_wear()))   --    and it must be <= the actual wear.
+							   and (not fwear[2]                             --   If there's an upper bound
+									or (type(fwear[2]) == "number"           --    it must be a number
+										and stack:get_wear() < fwear[2]))))  --    and it must be > the actual wear.
+																			 --  If the wear filter is of any other type, fail.
+
+					  and (not fmetadata                                     -- If there's a metadata filter,
+						   or (type(fmetadata) == "string"                   --  it must be a string
+							   and stack:get_metadata() == fmetadata))       --  and it must match.
+		end
+		return matches
+	end
+
 	local function grabAndFire(frominvname, filterfor)
-		local sposes = {}
 		if not frominvname or not frominv:get_list(frominvname) then return end
-		for spos,stack in ipairs(frominv:get_list(frominvname)) do
-			local matches
-			if filterfor == "" then
-				matches = stack:get_name() ~= ""
-			else
-				local fname = filterfor.name
-				local fgroup = filterfor.group
-				local fwear = filterfor.wear
-				local fmetadata = filterfor.metadata
-				matches = (not fname                                             -- If there's a name filter,
-				           or stack:get_name() == fname)                         --  it must match.
 
-				          and (not fgroup                                        -- If there's a group filter,
-				               or (type(fgroup) == "string"                      --  it must be a string
-				                   and core.get_item_group(                  --  and it must match.
-				                                stack:get_name(), fgroup) ~= 0))
-
-				          and (not fwear                                         -- If there's a wear filter:
-				               or (type(fwear) == "number"                       --  If it's a number,
-				                   and stack:get_wear() == fwear)                --   it must match.
-				               or (type(fwear) == "table"                        --  If it's a table:
-				                   and (not fwear[1]                             --   If there's a lower bound,
-				                        or (type(fwear[1]) == "number"           --    it must be a number
-				                            and fwear[1] <= stack:get_wear()))   --    and it must be <= the actual wear.
-				                   and (not fwear[2]                             --   If there's an upper bound
-				                        or (type(fwear[2]) == "number"           --    it must be a number
-				                            and stack:get_wear() < fwear[2]))))  --    and it must be > the actual wear.
-				                                                                 --  If the wear filter is of any other type, fail.
-
-				          and (not fmetadata                                     -- If there's a metadata filter,
-				               or (type(fmetadata) == "string"                   --  it must be a string
-				                   and stack:get_metadata() == fmetadata))       --  and it must match.
+		local sposes = {}
+		for spos, stack in ipairs(frominv:get_list(frominvname)) do
+			if doesMatch(stack, filterfor) then
+				table.insert(sposes, spos)
 			end
-			if matches then table.insert(sposes, spos) end
 		end
 		if #sposes == 0 then return false end
-		if slotseq_mode == 1 then
+
+		if slotseq_mode == SEQMODE_RANDOM then
 			for i = #sposes, 2, -1 do
 				local j = math.random(i)
 				local t = sposes[j]
 				sposes[j] = sposes[i]
 				sposes[i] = t
 			end
-		elseif slotseq_mode == 2 then
+		elseif slotseq_mode == SEQMODE_ROTATION then
 			local headpos = filtmeta:get_int("slotseq_index")
 			table.sort(sposes, function (a, b)
 				if a >= headpos then
@@ -275,6 +302,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 				return a < b
 			end)
 		end
+
 		local available_items = {}
 		local available_count = 0
 		for _, spos in ipairs(sposes) do
@@ -287,7 +315,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 			end
 			-- stupid lack of continue statements grumble
 			if doRemove > 0 then
-				if slotseq_mode == 2 then
+				if slotseq_mode == SEQMODE_ROTATION then
 					local nextpos = spos + 1
 					if nextpos > frominv:get_size(frominvname) then
 						nextpos = 1
@@ -295,6 +323,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 					filtmeta:set_int("slotseq_index", nextpos)
 					set_filter_infotext(data, filtmeta)
 				end
+
 				local count
 				if data.stackwise then
 					count = math.min(stack:get_count(), doRemove)
@@ -316,6 +345,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		if available_count == 0 or (exmatch_mode ~= 0 and filterfor.count and available_count < filterfor.count) then
 			return false -- not enough, fail
 		end
+
 		local taken_stacks = {}
 		for _,item in ipairs(available_items) do
 			local stack = frominv:get_stack(frominvname, item.spos)
