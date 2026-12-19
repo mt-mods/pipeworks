@@ -5,25 +5,24 @@ local use_tags = pipeworks.enable_item_tags
 local SEQMODE_PRIORITY        = 0
 local SEQMODE_RANDOM          = 1
 local SEQMODE_ROTATION        = 2
-local SEQMODE_FILTER_PRIORITY = 3
+local SEQMODE_FILTER_ANY      = 3
 local SEQMODE_FILTER_RANDOM   = 4
 local SEQMODE_FILTER_ROTATION = 5
 
 local function set_filter_infotext(data, meta)
 	local infotext = S("@1 Filter-Injector", data.wise_desc)
 	local slotseq_mode = meta:get_int("slotseq_mode")
-	local slotseq_index = meta:get_int("slotseq_index")
 	if slotseq_mode == SEQMODE_ROTATION then
-		infotext = infotext .. " " .. S("(slot #@1 next)", slotseq_index)
+		infotext = infotext .. " " .. S("(slot #@1 next)", meta:get_int("slotseq_index"))
 	elseif slotseq_mode == SEQMODE_FILTER_ROTATION then
-		infotext = infotext .. " " .. S("(filter slot #@1 next)", slotseq_index)
+		infotext = infotext .. " " .. S("(filter slot #@1 next)", meta:get_int("slotseq_filter_index"))
 	end
 	meta:set_string("infotext", infotext)
 end
 
 local slotseq_modes = {
 	S("Mode: Priority"), S("Mode: Random"), S("Mode: Round-Robin"),
-	S("Mode: Filter Priority"), S("Mode: Filter Random"), S("Mode: Filter Round-Robin")
+	S("Mode: Filter Any"), S("Mode: Filter Random"), S("Mode: Filter Round-Robin")
 }
 
 local function set_filter_formspec(data, meta)
@@ -273,34 +272,44 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return matches
 	end
 
-	local function grabAndFire(frominvname, filterfor)
+	local function shuffle_table(tab)
+		for i = #tab, 2, -1 do
+			local j = math.random(i)
+			local t = tab[j]
+			tab[j] = tab[i]
+			tab[i] = t
+		end
+	end
+
+	local function rotate_table(tab, offset)
+		table.sort(tab, function (a, b)
+			if a >= offset then
+				if b < offset then return true end
+			else
+				if b >= offset then return false end
+			end
+			return a < b
+		end)
+	end
+
+	local function grabAndFire(frominvname, filterfor, start)
 		if not frominvname or not frominv:get_list(frominvname) then return end
 
 		local sposes = {}
+		if not start then start = 1 end
 		for spos, stack in ipairs(frominv:get_list(frominvname)) do
-			if doesMatch(stack, filterfor) then
-				table.insert(sposes, spos)
+			if spos >= start then
+				if doesMatch(stack, filterfor) then
+					table.insert(sposes, spos)
+				end
 			end
 		end
 		if #sposes == 0 then return false end
 
 		if slotseq_mode == SEQMODE_RANDOM then
-			for i = #sposes, 2, -1 do
-				local j = math.random(i)
-				local t = sposes[j]
-				sposes[j] = sposes[i]
-				sposes[i] = t
-			end
+			shuffle_table(sposes)
 		elseif slotseq_mode == SEQMODE_ROTATION then
-			local headpos = filtmeta:get_int("slotseq_index")
-			table.sort(sposes, function (a, b)
-				if a >= headpos then
-					if b < headpos then return true end
-				else
-					if b >= headpos then return false end
-				end
-				return a < b
-			end)
+			rotate_table(sposes, filtmeta:get_int("slotseq_index"))
 		end
 
 		local available_items = {}
@@ -315,15 +324,6 @@ local function punch_filter(data, filtpos, filtnode, msg)
 			end
 			-- stupid lack of continue statements grumble
 			if doRemove > 0 then
-				if slotseq_mode == SEQMODE_ROTATION then
-					local nextpos = spos + 1
-					if nextpos > frominv:get_size(frominvname) then
-						nextpos = 1
-					end
-					filtmeta:set_int("slotseq_index", nextpos)
-					set_filter_infotext(data, filtmeta)
-				end
-
 				local count
 				if data.stackwise then
 					count = math.min(stack:get_count(), doRemove)
@@ -344,6 +344,15 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		end
 		if available_count == 0 or (exmatch_mode ~= 0 and filterfor.count and available_count < filterfor.count) then
 			return false -- not enough, fail
+		end
+
+		if slotseq_mode == SEQMODE_ROTATION then
+			local nextpos = available_items[1].spos + 1
+			if nextpos > frominv:get_size(frominvname) then
+				nextpos = 1
+			end
+			filtmeta:set_int("slotseq_index", nextpos)
+			set_filter_infotext(data, filtmeta)
 		end
 
 		local taken_stacks = {}
@@ -384,12 +393,49 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return true
 	end
 
+	local fposes = {}
+	for i, _ in ipairs(filters) do
+		fposes[i] = i
+	end
+	if slotseq_mode == SEQMODE_FILTER_RANDOM then
+		shuffle_table(fposes)
+	elseif slotseq_mode == SEQMODE_FILTER_ROTATION then
+		rotate_table(fposes, filtmeta:get_int("slotseq_filter_index"))
+	end
+
 	for _, frominvname in ipairs(type(fromtube.input_inventory) == "table" and fromtube.input_inventory or {fromtube.input_inventory}) do
 		local done = false
-		for _, filterfor in ipairs(filters) do
-			if grabAndFire(frominvname, filterfor) then
-				done = true
-				break
+		if slotseq_mode == SEQMODE_FILTER_ANY then
+			-- in "filter any" mode, find the first item in frominv that matches any filter
+			for spos, stack in ipairs(frominv:get_list(frominvname)) do
+				for _, fpos in ipairs(fposes) do
+					local filterfor = filters[fpos]
+					if doesMatch(stack, filterfor) then
+						-- pass spos as a loop start, no need to look back at what was already checked
+						if grabAndFire(frominvname, filterfor, spos) then
+							done = true
+							break
+						end
+					end
+				end
+				if done then break end
+			end
+		else
+			-- in every other mode, iterate over filters first
+			for _, fpos in ipairs(fposes) do
+				local filterfor = filters[fpos]
+				if grabAndFire(frominvname, filterfor) then
+					done = true
+					if slotseq_mode == SEQMODE_FILTER_ROTATION then
+						local index = fpos + 1
+						if index > #filters then
+							index = 1
+						end
+						filtmeta:set_int("slotseq_filter_index", index)
+						set_filter_infotext(data, filtmeta)
+					end
+					break
+				end
 			end
 		end
 		if done then break end
@@ -518,6 +564,7 @@ for _, data in ipairs({
 			fs_helpers.on_receive_fields(pos, fields)
 			local meta = core.get_meta(pos)
 			meta:set_int("slotseq_index", 1)
+			meta:set_int("slotseq_filter_index", 1)
 			if use_tags and fields.item_tags and (fields.key_enter_field == "item_tags" or fields.set_item_tags) then
 				local tags = pipeworks.sanitize_tags(fields.item_tags)
 				meta:set_string("item_tags", table.concat(tags, ","))
