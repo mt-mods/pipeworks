@@ -139,8 +139,8 @@ local function punch_filter(data, filtpos, filtnode, msg)
 					slotseq_mode = SEQMODE_RANDOM
 				elseif slotseq == "rotation" then
 					slotseq_mode = SEQMODE_ROTATION
-				elseif slotseq == "filter_priority" then
-					slotseq_mode = SEQMODE_FILTER_PRIORITY
+				elseif slotseq == "filter_any" then
+					slotseq_mode = SEQMODE_FILTER_ANY
 				elseif slotseq == "filter_random" then
 					slotseq_mode = SEQMODE_FILTER_RANDOM
 				elseif slotseq == "filter_rotation" then
