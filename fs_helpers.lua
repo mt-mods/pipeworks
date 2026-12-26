@@ -49,7 +49,8 @@ function fs_helpers.cycling_button(meta, base, key, values)
 	local current_value = meta:get_int(key)
 	local next_value = (current_value + 1) % #values
 	local v = values[current_value + 1]
-	local texture, addopts, text = "", "", nil
+	local text
+	local texture, addopts = "", ""
 	if type(v) == "table" then
 		-- Caller wants an image button
 		texture = v.texture and (v.texture..";") or ""
