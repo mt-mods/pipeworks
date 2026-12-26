@@ -52,16 +52,16 @@ pipeworks.register_tube("pipeworks:broken_tube", {
 		groups = {not_in_creative_inventory = 1, tubedevice_receiver = 1},
 		is_ground_content = false,
 		tube = {
-			insert_object = function(pos, node, stack, direction)
+			insert_object = function(pos, _node, stack, _direction)
 				core.item_drop(stack, nil, pos)
 				return ItemStack("")
 			end,
-			can_insert = function(pos,node,stack,direction)
+			can_insert = function(_pos,_node,_stack,_direction)
 				return true
 			end,
 			priority = 50,
 		},
-		on_punch = function(pos, node, puncher, pointed_thing)
+		on_punch = function(pos, _node, puncher, _pointed_thing)
 			local itemstack = puncher:get_wielded_item()
 			local wieldname = itemstack:get_name()
 			local playername = puncher:get_player_name()
@@ -139,7 +139,7 @@ if pipeworks.enable_accelerator_tube then
 			ends = { "pipeworks_accelerator_tube_end.png" },
 			short = "pipeworks_accelerator_tube_short.png",
 			node_def = {
-				tube = {can_go = function(pos, node, velocity, stack)
+				tube = {can_go = function(_pos, _node, velocity, _stack)
 						 velocity.speed = velocity.speed+1
 						 return pipeworks.notvel(pipeworks.meseadjlist, velocity)
 					end}
@@ -156,7 +156,7 @@ if pipeworks.enable_crossing_tube then
 			ends = { "pipeworks_crossing_tube_end.png" },
 			short = "pipeworks_crossing_tube_short.png",
 			node_def = {
-				tube = {can_go = function(pos, node, velocity, stack) return {velocity} end }
+				tube = {can_go = function(_pos, _node, velocity, _stack) return {velocity} end }
 			},
 	})
 end
@@ -187,10 +187,10 @@ if pipeworks.enable_one_way_tube then
 		},
 		tube = {
 			connect_sides = {left = 1, right = 1},
-			can_go = function(pos, node, velocity, stack)
+			can_go = function(_pos, _node, velocity, _stack)
 				return {velocity}
 			end,
-			can_insert = function(pos, node, stack, direction)
+			can_insert = function(_pos, node, _stack, direction)
 				local dir = pipeworks.facedir_to_right_dir(node.param2)
 				return vector.equals(dir, direction)
 			end,

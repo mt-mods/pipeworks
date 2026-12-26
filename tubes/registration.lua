@@ -20,7 +20,9 @@ local texture_mt = {
 	__index = function(table, key)
 		local size, idx = #table, tonumber(key)
 		if size > 0 then -- avoid endless loops with empty tables
-			while idx > size do idx = idx - size end
+			while idx > size do
+				idx = idx - size
+			end
 			return table[idx]
 		end
 	end
@@ -151,7 +153,9 @@ local register_one_tube = function(name, tname, dropname, desc, plain, noctrs, e
 		nodedef.paramtype2 = "facedir"
 	end
 
-	if special == nil then special = {} end
+	if special == nil then
+		special = {}
+	end
 
 	for key, value in pairs(special) do
 		--if key == "after_dig_node" or key == "after_place_node" then
@@ -161,8 +165,8 @@ local register_one_tube = function(name, tname, dropname, desc, plain, noctrs, e
 				nodedef.groups[group] = val
 			end
 		elseif key == "tube" then
-			for key, val in pairs(value) do
-				nodedef.tube[key] = val
+			for tube_key, val in pairs(value) do
+				nodedef.tube[tube_key] = val
 			end
 		else
 			nodedef[key] = pipeworks.table_recursive_replace(value, "#id", tname)
@@ -270,10 +274,10 @@ if REGISTER_COMPATIBILITY then
 		nodenames = {"group:tube_to_update"},
 		interval = 1,
 		chance = 1,
-		action = function(pos, node, active_object_count, active_object_count_wider)
+		action = function(pos, _node, _active_object_count, _active_object_count_wider)
 			local minp = vector.subtract(pos, 1)
 			local maxp = vector.add(pos, 1)
-			if table.getn(core.find_nodes_in_area(minp, maxp, "ignore")) == 0 then
+			if #core.find_nodes_in_area(minp, maxp, "ignore") == 0 then
 				pipeworks.scan_for_tube_objects(pos)
 			end
 		end

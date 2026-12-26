@@ -2,9 +2,9 @@
 
 #### Links
 
-[Forum Topic](http://forum.minetest.net/viewtopic.php?id=2155)<br>
+[Forum Topic](http://forum.luanti.org/viewtopic.php?id=2155)<br>
 [GitHub Repository](https://github.com/mt-mods/pipeworks)<br>
-[Minetest Website](http://www.minetest.net/)<br>
+[Minetest Website](http://www.luanti.org/)<br>
 
 #### Description
 

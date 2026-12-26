@@ -201,7 +201,7 @@ local function set_craft_by_output(pos, output)
 	if not recipes then
 		return
 	end
-	local best_score, best_recipe = 0
+	local best_score, best_recipe = 0, nil
 	for _,recipe in ipairs(recipes) do
 		if recipe.type == "normal" then
 			-- Recipes with fewer items score higher
@@ -211,16 +211,19 @@ local function set_craft_by_output(pos, output)
 			for _,item in ipairs(recipe.items) do
 				if item == output then
 					-- Avoid dyeing/repairing recipes
-					score = 0 ; break
+					score = 0
+					break
 				elseif item:sub(1, 6) == "group:" then
 					-- Recipes that use groups are better
 					score = score + 1
 				elseif not core.registered_items[item] then
 					-- Never use a recipe with an unknown item
-					score = -1 ; break
+					score = -1
+					break
 				elseif core.get_item_group(item, "not_in_creative_inventory") > 0 then
 					-- Avoid recipes using hidden items, e.g. slabs to full blocks
-					score = 1 ; break
+					score = 1
+					break
 				end
 			end
 			if score > best_score or not best_recipe and score >= 0 then
@@ -256,14 +259,15 @@ local function get_ingredients(src, recipe)
 			if group and group_index[group] then
 				match_items = group_index[group].items
 			end
-			for j, item in ipairs(items) do
-				if match_items[item.name] then
-					ingredients[i] = item.stack:take_item()
-					if item.stack:is_empty() then
+			for j, src_item in ipairs(items) do
+				if match_items[src_item.name] then
+					ingredients[i] = src_item.stack:take_item()
+					if src_item.stack:is_empty() then
 						-- Need to use `table.remove` to not break subsequent iterations
 						table.remove(items, j)
 					end
-					found = true ; break
+					found = true
+					break
 				end
 			end
 			if not found then
@@ -462,7 +466,7 @@ local function can_insert_stack(pos, stack)
 	if meta:get_int("keep_items") == "2" then
 		local outputs = get_outputs(pos)
 		if outputs then
-			for i, item in ipairs(outputs) do
+			for _, item in ipairs(outputs) do
 				if not can_stack_in_list(src, item) then
 					empty = empty - 1
 				end
@@ -477,10 +481,10 @@ local function can_insert_stack(pos, stack)
 		else
 			local name = item:get_name()
 			local copy = ItemStack(item)
-			for i, match_items in pairs(required_items) do
+			for slot, match_items in pairs(required_items) do
 				if match_items[name] then
 					copy:take_item()
-					required_items[i] = nil
+					required_items[slot] = nil
 					if copy:is_empty() then
 						break
 					end
@@ -638,13 +642,13 @@ core.register_node("pipeworks:autocrafter", {
 	is_ground_content = false,
 	_mcl_hardness = 0.8,
 	tube = {
-		insert_object = function(pos, node, stack, direction)
+		insert_object = function(pos, _node, stack, _direction)
 			local inv = core.get_meta(pos):get_inventory()
 			local leftover = inv:add_item("src", stack)
 			start_autocrafter(pos)
 			return leftover
 		end,
-		can_insert = function(pos, node, stack, direction)
+		can_insert = function(pos, _node, stack, _direction)
 			return can_insert_stack(pos, stack)
 		end,
 		input_inventory = "dst",  -- Actually the output inventory
@@ -660,7 +664,7 @@ core.register_node("pipeworks:autocrafter", {
 		inv:set_size("output", 1)
 		update_formspec(meta)
 	end,
-	can_dig = function(pos, player)
+	can_dig = function(pos, _player)
 		local inv = core.get_meta(pos):get_inventory()
 		return inv:is_empty("src") and inv:is_empty("dst")
 	end,
@@ -731,17 +735,17 @@ core.register_node("pipeworks:autocrafter", {
 		end
 		return count
 	end,
-	on_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+	on_metadata_inventory_move = function(pos, from_list, _from_index, to_list, _to_index, _count, _player)
 		if from_list == "dst" and to_list == "src" then
 			start_autocrafter(pos)
 		end
 	end,
-	on_metadata_inventory_put = function(pos, list, index, stack, player)
+	on_metadata_inventory_put = function(pos, list, _index, _stack, _player)
 		if list == "src" then
 			start_autocrafter(pos)
 		end
 	end,
-	on_metadata_inventory_take = function(pos, list, index, stack, player)
+	on_metadata_inventory_take = function(pos, list, _index, _stack, _player)
 		if list == "dst" then
 			start_autocrafter(pos)
 		end

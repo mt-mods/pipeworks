@@ -63,19 +63,24 @@ function pipeworks.get_axis_dir(nodetable, pattern)
 	return match,pxm,pxp,pym,pyp,pzm,pzp
 end
 
-local tube_table = {[0] = 1, 2, 2, 4, 2, 4, 4, 5, 2, 3, 4, 6, 4, 6, 5, 7, 2, 4, 3, 6, 4, 5, 6, 7, 4, 6, 6, 8, 5, 7, 7, 9, 2, 4, 4, 5, 3, 6, 6, 7, 4, 6, 5, 7, 6, 8, 7, 9, 4, 5, 6, 7, 6, 7, 8, 9, 5, 7, 7, 9, 7, 9, 9, 10}
-local tube_table_facedirs = {[0] = 0, 0, 5, 0, 3, 4, 3, 0, 2, 0, 2, 0, 6, 4, 3, 0, 7, 12, 5, 12, 7, 4, 5, 5, 18, 20, 16, 0, 7, 4, 7, 0, 1, 8, 1, 1, 1, 13, 1, 1, 10, 8, 2, 2, 17, 4, 3, 6, 9, 9, 9, 9, 21, 13, 1, 1, 10, 10, 11, 2, 19, 4, 3, 0}
+-- indexed by the surroundings bitmask + 1
+local tube_table = {1, 2, 2, 4, 2, 4, 4, 5, 2, 3, 4, 6, 4, 6, 5, 7, 2, 4, 3, 6, 4, 5, 6, 7, 4, 6, 6, 8, 5, 7, 7, 9, 2, 4, 4, 5, 3, 6, 6, 7, 4, 6, 5, 7, 6, 8, 7, 9, 4, 5, 6, 7, 6, 7, 8, 9, 5, 7, 7, 9, 7, 9, 9, 10}
+local tube_table_facedirs = {0, 0, 5, 0, 3, 4, 3, 0, 2, 0, 2, 0, 6, 4, 3, 0, 7, 12, 5, 12, 7, 4, 5, 5, 18, 20, 16, 0, 7, 4, 7, 0, 1, 8, 1, 1, 1, 13, 1, 1, 10, 8, 2, 2, 17, 4, 3, 6, 9, 9, 9, 9, 21, 13, 1, 1, 10, 10, 11, 2, 19, 4, 3, 0}
 
 local function autoroute_pipes(pos)
 	local nctr = core.get_node(pos)
 	local state = "_empty"
-	if (string.find(nctr.name, "pipeworks:pipe_") == nil) then return end
-	if (string.find(nctr.name, "_loaded") ~= nil) then state = "_loaded" end
+	if string.find(nctr.name, "pipeworks:pipe_") == nil then return end
+	if string.find(nctr.name, "_loaded") ~= nil then
+		state = "_loaded"
+	end
 	local nsurround = pipeworks.scan_pipe_surroundings(pos)
 
-	if nsurround == 0 then nsurround = 9 end
-	core.swap_node(pos, {name = "pipeworks:pipe_"..tube_table[nsurround]..state,
-				param2 = tube_table_facedirs[nsurround]})
+	if nsurround == 0 then
+		nsurround = 9
+	end
+	core.swap_node(pos, {name = "pipeworks:pipe_"..tube_table[nsurround + 1]..state,
+				param2 = tube_table_facedirs[nsurround + 1]})
 end
 
 function pipeworks.scan_for_pipe_objects(pos)
@@ -116,12 +121,24 @@ function pipeworks.scan_pipe_surroundings(pos)
 
 -- standard handling for pipes...
 
-	if string.find(nxm.name, "pipeworks:pipe_") then pxm=1 end
-	if string.find(nxp.name, "pipeworks:pipe_") then pxp=1 end
-	if string.find(nym.name, "pipeworks:pipe_") then pym=1 end
-	if string.find(nyp.name, "pipeworks:pipe_") then pyp=1 end
-	if string.find(nzm.name, "pipeworks:pipe_") then pzm=1 end
-	if string.find(nzp.name, "pipeworks:pipe_") then pzp=1 end
+	if string.find(nxm.name, "pipeworks:pipe_") then
+		pxm=1
+	end
+	if string.find(nxp.name, "pipeworks:pipe_") then
+		pxp=1
+	end
+	if string.find(nym.name, "pipeworks:pipe_") then
+		pym=1
+	end
+	if string.find(nyp.name, "pipeworks:pipe_") then
+		pyp=1
+	end
+	if string.find(nzm.name, "pipeworks:pipe_") then
+		pzm=1
+	end
+	if string.find(nzp.name, "pipeworks:pipe_") then
+		pzp=1
+	end
 
 -- Special handling for valves...
 
@@ -137,7 +154,7 @@ function pipeworks.scan_pipe_surroundings(pos)
 
 -- ...flow sensors...
 
-	local match,a,b,c,d,e,f = pipeworks.get_axis_dir(nodetable, "pipeworks:flow_sensor")
+	match,a,b,c,d,e,f = pipeworks.get_axis_dir(nodetable, "pipeworks:flow_sensor")
 	if match then
 		pxm = a or pxm
 		pxp = b or pxp
@@ -149,7 +166,7 @@ function pipeworks.scan_pipe_surroundings(pos)
 
 -- ...sealed pipe entry/exit...
 
-	local match,a,b,c,d,e,f = pipeworks.get_axis_dir(nodetable, "pipeworks:entry_panel")
+	match,a,b,c,d,e,f = pipeworks.get_axis_dir(nodetable, "pipeworks:entry_panel")
 	if match then
 		pxm = a or pxm
 		pxp = b or pxp
@@ -161,7 +178,7 @@ function pipeworks.scan_pipe_surroundings(pos)
 
 -- ...straight-only pipe...
 
-	local match,a,b,c,d,e,f = pipeworks.get_axis_dir(nodetable, "pipeworks:straight_pipe")
+	match,a,b,c,d,e,f = pipeworks.get_axis_dir(nodetable, "pipeworks:straight_pipe")
 	if match then
 		pxm = a or pxm
 		pxp = b or pxp

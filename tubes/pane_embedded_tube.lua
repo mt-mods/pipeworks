@@ -1,6 +1,8 @@
 local S = core.get_translator("pipeworks")
 
-local straight = function(pos, node, velocity, stack) return {velocity} end
+local straight = function(_pos, _node, velocity, _stack)
+	return {velocity}
+end
 
 local pane_box = {
 	type = "fixed",
@@ -41,7 +43,7 @@ core.register_node("pipeworks:steel_pane_embedded_tube", {
 		connect_sides = {front = 1, back = 1,},
 		priority = 50,
 		can_go = straight,
-		can_insert = function(pos, node, stack, direction)
+		can_insert = function(_pos, node, _stack, direction)
 			local dir = core.facedir_to_dir(node.param2)
 			return vector.equals(dir, direction) or vector.equals(vector.multiply(dir, -1), direction)
 		end,

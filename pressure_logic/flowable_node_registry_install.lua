@@ -12,12 +12,16 @@ local register = pipeworks.flowables.register
 
 -- some sanity checking for passed args, as this could potentially be made an external API eventually
 local checkexists = function(nodename)
-	if type(nodename) ~= "string" then error("pipeworks.flowables nodename must be a string!") end
+	if type(nodename) ~= "string" then
+		error("pipeworks.flowables nodename must be a string!")
+	end
 	return pipeworks.flowables.list.all[nodename]
 end
 
 local insertbase = function(nodename)
-	if checkexists(nodename) then error("pipeworks.flowables duplicate registration!") end
+	if checkexists(nodename) then
+		error("pipeworks.flowables duplicate registration!")
+	end
 	pipeworks.flowables.list.all[nodename] = true
 	-- table.insert(pipeworks.flowables.list.nodenames, nodename)
 	if pipeworks.toggles.pipe_mode == "pressure" then
@@ -25,7 +29,7 @@ local insertbase = function(nodename)
 	end
 end
 
-local regwarning = function(kind, nodename)
+local regwarning = function(_kind, _nodename)
 	--~ local tail = ""
 	--~ if pipeworks.toggles.pipe_mode ~= "pressure" then tail = " but pressure logic not enabled" end
 	--pipeworks.logger(kind.." flow logic registry requested for "..nodename..tail)
@@ -57,10 +61,16 @@ end
 -- this is in world terms, not facedir relative!
 register.directional_vertical_fixed = function(nodename, topside)
 	local y
-	if topside then y = 1 else y = -1 end
+	if topside then
+		y = 1
+	else
+		y = -1
+	end
 	local side = { x=0, y=y, z=0 }
-	local neighbourfn = function(node) return { side } end
-	local directionfn = function(node, direction)
+	local neighbourfn = function(_node)
+		return { side }
+	end
+	local directionfn = function(_node, direction)
 		return vector.equals(direction, side)
 	end
 	register.directional(nodename, neighbourfn, directionfn)
@@ -107,7 +117,9 @@ register.directional_horizonal_rotate = function(nodename, doubleended)
 	local directionfn = function(node, direction)
 		local result = false
 		for _, endvec in ipairs(getends(node)) do
-			if vector.equals(direction, endvec) then result = true end
+			if vector.equals(direction, endvec) then
+				result = true
+			end
 		end
 		return result
 	end
@@ -117,10 +129,14 @@ end
 
 
 local checkbase = function(nodename)
-	if not checkexists(nodename) then error("pipeworks.flowables node doesn't exist as a flowable!") end
+	if not checkexists(nodename) then
+		error("pipeworks.flowables node doesn't exist as a flowable!")
+	end
 end
 
-local duplicateerr = function(kind, nodename) error(kind.." duplicate registration for "..nodename) end
+local duplicateerr = function(kind, nodename)
+	error(kind.." duplicate registration for "..nodename)
+end
 
 
 
@@ -135,7 +151,9 @@ register.intake = function(nodename, maxpressure, intakefn)
 	-- check for duplicate registration of this node
 	local list = pipeworks.flowables.inputs.list
 	checkbase(nodename)
-	if list[nodename] then duplicateerr("pipeworks.flowables.inputs", nodename) end
+	if list[nodename] then
+		duplicateerr("pipeworks.flowables.inputs", nodename)
+	end
 	list[nodename] = { maxpressure=maxpressure, intakefn=intakefn }
 	regwarning("intake", nodename)
 end
@@ -203,7 +221,9 @@ end
 local transition_list = pipeworks.flowables.transitions.list
 local insert_transition_base = function(nodename)
 	checkbase(nodename)
-	if transition_list[nodename] then duplicateerr("base transition", nodename) end
+	if transition_list[nodename] then
+		duplicateerr("base transition", nodename)
+	end
 	transition_list[nodename] = true
 end
 
@@ -222,18 +242,30 @@ local simple_transitions = pipeworks.flowables.transitions.simple
 
 register.transition_simple_set = function(nodeset, extras)
 	local set = {}
-	if extras == nil then extras = {} end
+	if extras == nil then
+		extras = {}
+	end
 
 	local length = #nodeset
-	if length < 2 then simpleseterror("nodeset needs at least two elements!") end
+	if length < 2 then
+		simpleseterror("nodeset needs at least two elements!")
+	end
 	for index, element in ipairs(nodeset) do
-		if type(element) ~= "table" then simpleseterror("element "..tostring(index).." in nodeset was not table!") end
+		if type(element) ~= "table" then
+			simpleseterror("element "..tostring(index).." in nodeset was not table!")
+		end
 		local nodename = element[1]
 		local value = element[2]
-		if type(nodename) ~= "string" then simpleseterror("nodename "..tostring(nodename).."was not a string!") end
-		if type(value) ~= "number" then simpleseterror("pressure value "..tostring(value).."was not a number!") end
+		if type(nodename) ~= "string" then
+			simpleseterror("nodename "..tostring(nodename).."was not a string!")
+		end
+		if type(value) ~= "number" then
+			simpleseterror("pressure value "..tostring(value).."was not a number!")
+		end
 		insert_transition_base(nodename)
-		if simple_transitions[nodename] then duplicateerr("simple transition set", nodename) end
+		if simple_transitions[nodename] then
+			duplicateerr("simple transition set", nodename)
+		end
 		-- assigning set to table is done separately below
 
 		table.insert(set, { nodename=nodename, threshold=value })

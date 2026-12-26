@@ -19,7 +19,9 @@ local make_coords_offsets = function(pos, include_base)
 		{x=pos.x,y=pos.y,z=pos.z-1},
 		{x=pos.x,y=pos.y,z=pos.z+1},
 	}
-	if include_base then table.insert(coords, pos) end
+	if include_base then
+		table.insert(coords, pos)
+	end
 	return coords
 end
 
@@ -211,7 +213,7 @@ end
 
 
 
-flowlogic.run_input = function(pos, node, currentpressure, inputdef)
+flowlogic.run_input = function(pos, _node, currentpressure, inputdef)
 	-- intakefn allows a given input node to define it's own intake logic.
 	-- this function will calculate the maximum amount of water that can be taken in;
 	-- the intakefn will be given this and is expected to return the actual absorption amount.
@@ -237,7 +239,7 @@ end
 -- this is a constructor function, returning another function which satisfies the output helper requirements.
 -- note that this does *not* take rotation into account.
 flowlogic.helpers.make_neighbour_output_fixed = function(neighbours)
-	return function(pos, node, currentpressure, finitemode)
+	return function(pos, _node, currentpressure, finite)
 		local taken = 0
 		for _, offset in pairs(neighbours) do
 			local npos = vector.add(pos, offset)
@@ -251,7 +253,7 @@ flowlogic.helpers.make_neighbour_output_fixed = function(neighbours)
 			if canplace then
 				core.swap_node(npos, {name=pipeworks.liquids.water.source})
 			end
-			if (not finitemode) or canplace then
+			if (not finite) or canplace then
 				taken = taken + 1
 				currentpressure = currentpressure - 1
 			end
@@ -263,12 +265,12 @@ end
 -- complementary function to the above when using non-finite mode:
 -- removes water sources from neighbor positions when the output is "off" due to lack of pressure.
 flowlogic.helpers.make_neighbour_cleanup_fixed = function(neighbours)
-	return function(pos, node, currentpressure)
+	return function(pos, _node, _currentpressure)
 		--pipeworks.logger("neighbour_cleanup_fixed@"..formatvec(pos))
 		for _, offset in pairs(neighbours) do
 			local npos = vector.add(pos, offset)
 			local name = core.get_node(npos).name
-			if (name == pipeworks.liquids.water.source) then
+			if name == pipeworks.liquids.water.source then
 				--pipeworks.logger("neighbour_cleanup_fixed removing "..formatvec(npos))
 				core.remove_node(npos)
 			end
@@ -278,25 +280,31 @@ end
 
 
 
-flowlogic.run_output = function(pos, node, currentpressure, oldpressure, outputdef, finitemode)
+flowlogic.run_output = function(pos, node, currentpressure, oldpressure, outputdef, finite)
 	-- processing step for water output devices.
 	-- takes care of checking a minimum pressure value and updating the resulting pressure level
 	-- the outputfn is provided the current pressure and returns the pressure "taken".
 	-- as an example, using this with the above spigot function,
 	-- the spigot function tries to output a water source if it will fit in the world.
-	--pipeworks.logger("flowlogic.run_output() pos "..formatvec(pos).." old -> currentpressure "..tostring(oldpressure).." "..tostring(currentpressure).." finitemode "..tostring(finitemode))
+	--pipeworks.logger("flowlogic.run_output() pos "..formatvec(pos).." old -> currentpressure "..tostring(oldpressure).." "..tostring(currentpressure).." finite "..tostring(finite))
 	local upper = outputdef.upper
 	local lower = outputdef.lower
 	local result = currentpressure
 	local threshold
-	if finitemode then threshold = lower else threshold = upper end
+	if finite then
+		threshold = lower
+	else
+		threshold = upper
+	end
 	if currentpressure > threshold then
-		local takenpressure = outputdef.outputfn(pos, node, currentpressure, finitemode)
+		local takenpressure = outputdef.outputfn(pos, node, currentpressure, finite)
 		local newpressure = currentpressure - takenpressure
-		if newpressure < 0 then newpressure = 0 end
+		if newpressure < 0 then
+			newpressure = 0
+		end
 		result = newpressure
 	end
-	if (not finitemode) and (currentpressure < lower) and (oldpressure < lower) then
+	if (not finite) and (currentpressure < lower) and (oldpressure < lower) then
 		--pipeworks.logger("flowlogic.run_output() invoking cleanup currentpressure="..tostring(currentpressure))
 		outputdef.cleanupfn(pos, node, currentpressure)
 	end

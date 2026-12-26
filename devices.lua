@@ -4,13 +4,17 @@ local new_flow_logic_register = pipeworks.flowables.register
 local texture_alpha_mode = core.features.use_texture_alpha_string_modes
 
 local polys = ""
-if pipeworks.enable_lowpoly then polys = "_lowpoly" end
+if pipeworks.enable_lowpoly then
+	polys = "_lowpoly"
+end
 
 -- rotation handlers
 
-function pipeworks.fix_after_rotation(pos, node, user, mode, new_param2)
+function pipeworks.fix_after_rotation(pos, node, _user, _mode, new_param2)
 
-	if string.find(node.name, "spigot") then new_param2 = new_param2 % 4 end
+	if string.find(node.name, "spigot") then
+		new_param2 = new_param2 % 4
+	end
 
 	local newnode = string.gsub(node.name, "_on", "_off")
 	core.swap_node(pos, { name = newnode, param2 = new_param2 })
@@ -170,7 +174,7 @@ for s in ipairs(states) do
 				core.swap_node(pos,{name="pipeworks:pump_off", param2 = node.param2})
 			end
 		}},
-		on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+		on_rightclick = function(pos, node, _clicker, _itemstack, _pointed_thing)
 			local fdir = node.param2
 			core.swap_node(pos, { name = "pipeworks:pump_"..states[3-s], param2 = fdir })
 		end,
@@ -223,7 +227,7 @@ for s in ipairs(states) do
 				core.swap_node(pos,{name="pipeworks:valve_off_empty", param2 = node.param2})
 			end
 		}},
-		on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+		on_rightclick = function(pos, node, _clicker, _itemstack, _pointed_thing)
 			local fdir = node.param2
 			core.swap_node(pos, { name = "pipeworks:valve_"..states[3-s].."_empty", param2 = fdir })
 		end,
@@ -275,7 +279,7 @@ core.register_node(nodename_valve_loaded, {
 			core.swap_node(pos,{name="pipeworks:valve_off_empty", param2 = node.param2})
 		end
 	}},
-	on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+	on_rightclick = function(pos, node, _clicker, _itemstack, _pointed_thing)
 		local fdir = node.param2
 		core.swap_node(pos, { name = "pipeworks:valve_off_empty", param2 = fdir })
 	end,

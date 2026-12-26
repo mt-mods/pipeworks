@@ -33,7 +33,7 @@ local override = {
 	},
 	groups = groups,
 	tube = {
-		insert_object = function(pos, node, stack, direction)
+		insert_object = function(pos, _node, stack, direction)
 			local meta = core.get_meta(pos)
 			local inv = meta:get_inventory()
 			local timer = core.get_node_timer(pos)
@@ -46,7 +46,7 @@ local override = {
 				return inv:add_item("src", stack)
 			end
 		end,
-		can_insert = function(pos,node,stack,direction)
+		can_insert = function(pos,_node,stack,direction)
 			local meta = core.get_meta(pos)
 			local inv = meta:get_inventory()
 			if direction.y == 1 then
@@ -87,7 +87,7 @@ local override_active = {
 	},
 	groups = groups_active,
 	tube = {
-		insert_object = function(pos,node,stack,direction)
+		insert_object = function(pos,_node,stack,direction)
 			local meta = core.get_meta(pos)
 			local inv = meta:get_inventory()
 			local timer = core.get_node_timer(pos)
@@ -100,7 +100,7 @@ local override_active = {
 				return inv:add_item("src", stack)
 			end
 		end,
-		can_insert = function(pos, node, stack, direction)
+		can_insert = function(pos, _node, stack, direction)
 			local meta = core.get_meta(pos)
 			local inv = meta:get_inventory()
 			if direction.y == 1 then

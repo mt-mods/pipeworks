@@ -154,7 +154,7 @@ In the functions below:
 
 -- pipes
 
-function pipeworks.check_for_vert_pipe(pos, node, def, ppos, pnode, pdef)
+function pipeworks.check_for_vert_pipe(_pos, node, def, _ppos, pnode, pdef)
 	local signdir = get_sign_dir(node, def)
 	local pipenumber = pdef.pipenumber
 	local pipedir = pnode.param2
@@ -171,7 +171,7 @@ function pipeworks.check_for_vert_pipe(pos, node, def, ppos, pnode, pdef)
 	end
 end
 
-function pipeworks.check_for_horiz_pipe(pos, node, def, ppos, pnode, pdef)
+function pipeworks.check_for_horiz_pipe(_pos, node, def, _ppos, pnode, pdef)
 	local signdir = get_sign_dir(node, def)
 	local pipenumber = pdef.pipenumber
 	local pipedir = pnode.param2
@@ -194,7 +194,7 @@ end
 
 -- tubes
 
-function pipeworks.check_for_vert_tube(pos, node, def, ppos, pnode, pdef)
+function pipeworks.check_for_vert_tube(_pos, node, def, _ppos, pnode, pdef)
 	local signdir = get_sign_dir(node, def)
 	local tubenumber = pdef.tubenumber
 	local tubedir = pnode.param2
@@ -213,7 +213,7 @@ function pipeworks.check_for_vert_tube(pos, node, def, ppos, pnode, pdef)
 	end
 end
 
-function pipeworks.check_for_horiz_tube(pos, node, def, ppos, pnode, pdef)
+function pipeworks.check_for_horiz_tube(_pos, node, def, _ppos, pnode, pdef)
 	local signdir = get_sign_dir(node, def)
 	local tubenumber = pdef.tubenumber
 	local tubedir = pnode.param2

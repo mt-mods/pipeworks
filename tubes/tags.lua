@@ -43,7 +43,7 @@ pipeworks.register_tube("pipeworks:tag_tube", {
 	no_facedir = true, -- Must use old tubes, since the textures are rotated with 6d ones
 	node_def = {
 		tube = {
-			can_go = function(pos, node, velocity, stack, tags)
+			can_go = function(pos, _node, _velocity, stack, tags)
 				local tbl, tbln = {}, 0
 				local found, foundn = {}, 0
 				local meta = core.get_meta(pos)
@@ -101,7 +101,7 @@ pipeworks.register_tube("pipeworks:tag_tube", {
 			end
 			return pipeworks.after_place(pos, placer, itemstack, pointed_thing)
 		end,
-		on_receive_fields = function(pos, formname, fields, sender)
+		on_receive_fields = function(pos, _formname, fields, sender)
 			if (fields.quit and not fields.key_enter_field)
 				or not pipeworks.may_configure(pos, sender) then
 				return
@@ -117,7 +117,7 @@ pipeworks.register_tube("pipeworks:tag_tube", {
 			fs_helpers.on_receive_fields(pos, fields)
 			update_formspec(pos)
 		end,
-		can_dig = function(pos, player)
+		can_dig = function(_pos, _player)
 			return true
 		end,
 		_update_formspec = update_formspec,

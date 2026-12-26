@@ -1,7 +1,9 @@
 local luaentity = pipeworks.luaentity
 local enable_max_limit = core.settings:get_bool("pipeworks_enable_items_per_tube_limit")
 local max_tube_limit = tonumber(core.settings:get("pipeworks_max_items_per_tube")) or 30
-if enable_max_limit == nil then enable_max_limit = true end
+if enable_max_limit == nil then
+	enable_max_limit = true
+end
 
 if pipeworks.enable_item_tags then
 	local max_tag_length = tonumber(core.settings:get("pipeworks_max_item_tag_length")) or 32
@@ -12,7 +14,7 @@ if pipeworks.enable_item_tags then
 			tags = tags:split(",")
 		end
 		local sanitized = {}
-		for i, tag in ipairs(tags) do
+		for _, tag in ipairs(tags) do
 			if type(tag) == "string" then
 				tag = tag:gsub("[%s,]", "")  -- Remove whitespace and commas
 				tag = tag:gsub("%$%b%{%}", "")  -- Remove special ${key} values
@@ -28,7 +30,7 @@ if pipeworks.enable_item_tags then
 	end
 end
 
-function pipeworks.tube_item(pos, item)
+function pipeworks.tube_item(_pos, _item)
 	error("obsolete pipeworks.tube_item() called; change caller to use pipeworks.tube_inject_item() instead")
 end
 
@@ -48,7 +50,7 @@ function pipeworks.tube_inject_item(pos, start_pos, velocity, item, owner, tags)
 	local obj = luaentity.add_entity(pos, "pipeworks:tubed_item")
 	if obj then
 		obj:set_item(stack:to_string())
-		obj.start_pos = vector.new(start_pos)
+		obj.start_pos = start_pos and vector.copy(start_pos) or vector.zero()
 		obj:set_velocity(velocity)
 		obj.owner = owner
 		obj.tags = tags
@@ -67,14 +69,16 @@ local default_adjlist={{x=0,y=0,z=1},{x=0,y=0,z=-1},{x=0,y=1,z=0},{x=0,y=-1,z=0}
 function pipeworks.notvel(tbl, vel)
 	local tbl2={}
 	for _,val in ipairs(tbl) do
-		if val.x ~= -vel.x or val.y ~= -vel.y or val.z ~= -vel.z then table.insert(tbl2, val) end
+		if val.x ~= -vel.x or val.y ~= -vel.y or val.z ~= -vel.z then
+			table.insert(tbl2, val)
+		end
 	end
 	return tbl2
 end
 
 local tube_item_count = {}
 
-core.register_globalstep(function(dtime)
+core.register_globalstep(function(_dtime)
 	if not luaentity.entities then
 		return
 	end
@@ -102,7 +106,7 @@ function pipeworks.break_tube(pos)
 	pipeworks.scan_for_tube_objects(pos)
 end
 
-local crunch_tube = function(pos, cnode, cmeta)
+local crunch_tube = function(pos, _cnode, _cmeta)
 	if enable_max_limit then
 		local h = core.hash_node_position(pos)
 		local itemcount = tube_item_count[h] or 0
@@ -117,7 +121,7 @@ end
 
 -- compatibility behaviour for the existing can_go() callbacks,
 -- which can only specify a list of possible positions.
-local function go_next_compat(pos, cnode, cmeta, cycledir, vel, stack, owner, tags)
+local function go_next_compat(pos, cnode, _cmeta, cycledir, vel, stack, owner, tags)
 	local next_positions = {}
 	local max_priority = 0
 	local can_go
@@ -344,7 +348,7 @@ luaentity.register_entity("pipeworks:tubed_item", {
 		end
 	end,
 
-	on_step = function(self, dtime)
+	on_step = function(self, _dtime)
 		local pos = self:get_pos()
 		if self.start_pos == nil then
 			self.start_pos = vector.round(pos)

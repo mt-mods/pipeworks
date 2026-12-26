@@ -80,6 +80,20 @@ pipeworks_delete_item_on_clearobject (Delete Item On Clearobject) bool true
 #When disabled, tubes are made opaque.
 pipeworks_use_real_entities (Use Real Entities) bool true
 
+#Limit the number of items in a single tube.
+#A tube holding more items than the limit will break.
+pipeworks_enable_items_per_tube_limit (Enable Items Per Tube Limit) bool true
+
+#Maximum number of items in a single tube, if the limit is enabled.
+#Vacuum tubes pick up at most half this many items at once.
+pipeworks_max_items_per_tube (Maximum Items Per Tube) int 30 1
+
+#Maximum length of a single item tag.
+pipeworks_max_item_tag_length (Maximum Item Tag Length) int 32 1
+
+#Maximum number of tags on a single item.
+pipeworks_max_item_tags (Maximum Item Tags) int 16 1
+
 #Target interval between tube entity steps.
 #A high value may cause issues with tube entity visuals.
 #A value 0.2 or above may cause issues with accelerator tubes.

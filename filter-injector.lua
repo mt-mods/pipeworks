@@ -90,7 +90,9 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return
 	end
 
-	if fromtube then fromtube.input_inventory = input_special_cases[fromnode.name] or fromtube.input_inventory end
+	if fromtube then
+		fromtube.input_inventory = input_special_cases[fromnode.name] or fromtube.input_inventory
+	end
 	if not (fromtube and fromtube.input_inventory) then return end
 
 	local slotseq_mode
@@ -108,7 +110,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 			local filtername = filterstack:get_name()
 			local filtercount = filterstack:get_count()
 			local filterwear = string.match(filter, "%S*:%S*%s%d%s(%d)") and filterstack:get_wear()
-			local filtermetadata = string.match(filter, "%S*:%S*%s%d%s%d(%s.*)") and filterstack:get_metadata()
+			local filtermetadata = string.match(filter, "%S*:%S*%s%d%s%d(%s.*)") and filterstack:get_meta():get_string("")
 
 			add_filter(filtername, nil, filtercount, filterwear, filtermetadata)
 		end
@@ -193,10 +195,14 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		for _, filterstack in ipairs(filtinv:get_list("main")) do
 			local filtername = filterstack:get_name()
 			local filtercount = filterstack:get_count()
-			if filtername ~= "" then table.insert(filters, {name = filtername, count = filtercount}) end
+			if filtername ~= "" then
+				table.insert(filters, {name = filtername, count = filtercount})
+			end
 		end
 	end
-	if #filters == 0 then table.insert(filters, "") end
+	if #filters == 0 then
+		table.insert(filters, "")
+	end
 
 	if slotseq_mode == nil then
 		slotseq_mode = filtmeta:get_int("slotseq_mode")
@@ -216,7 +222,9 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		local frommeta = core.get_meta(frompos)
 		frominv = frommeta:get_inventory()
 	end
-	if fromtube.before_filter then fromtube.before_filter(frompos) end
+	if fromtube.before_filter then
+		fromtube.before_filter(frompos)
+	end
 
 	local function grabAndFire(frominvname, filterfor)
 		local sposes = {}
@@ -252,9 +260,11 @@ local function punch_filter(data, filtpos, filtnode, msg)
 
 				          and (not fmetadata                                     -- If there's a metadata filter,
 				               or (type(fmetadata) == "string"                   --  it must be a string
-				                   and stack:get_metadata() == fmetadata))       --  and it must match.
+				                   and stack:get_meta():get_string("") == fmetadata))       --  and it must match.
 			end
-			if matches then table.insert(sposes, spos) end
+			if matches then
+				table.insert(sposes, spos)
+			end
 		end
 		if #sposes == 0 then return false end
 		if slotseq_mode == 1 then
@@ -364,7 +374,9 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		end
 		if done then break end
 	end
-	if fromtube.after_filter then fromtube.after_filter(frompos) end
+	if fromtube.after_filter then
+		fromtube.after_filter(frompos)
+	end
 end
 
 for _, data in ipairs({
@@ -385,7 +397,7 @@ for _, data in ipairs({
 		digiline = true,
 	},
 }) do
-	local node = {
+	local nodedef = {
 		description = S("@1 Filter-Injector", data.wise_desc),
 		tiles = {
 			"pipeworks_"..data.name.."_top.png",
@@ -416,7 +428,7 @@ for _, data in ipairs({
 		end,
 		after_dig_node = pipeworks.after_dig,
 		on_rotate = pipeworks.on_rotate,
-		allow_metadata_inventory_put = function(pos, listname, index, stack, player)
+		allow_metadata_inventory_put = function(pos, _listname, index, stack, player)
 			if not pipeworks.may_configure(pos, player) then
 				return 0
 			end
@@ -424,7 +436,7 @@ for _, data in ipairs({
 			inv:set_stack("main", index, stack)
 			return 0
 		end,
-		allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+		allow_metadata_inventory_take = function(pos, _listname, index, stack, player)
 			if not pipeworks.may_configure(pos, player) then
 				return 0
 			end
@@ -434,7 +446,7 @@ for _, data in ipairs({
 			inv:set_stack("main", index, fake_stack)
 			return 0
 		end,
-		allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+		allow_metadata_inventory_move = function(pos, _from_list, _from_index, _to_list, _to_index, count, player)
 			if not pipeworks.may_configure(pos, player) then return 0 end
 			return count
 		end,
@@ -445,12 +457,12 @@ for _, data in ipairs({
 	}
 
 	if data.digiline then
-		node.groups.mesecon = nil
+		nodedef.groups.mesecon = nil
 		if not core.get_modpath("digilines") then
-			node.groups.not_in_creative_inventory = 1
+			nodedef.groups.not_in_creative_inventory = 1
 		end
 
-		node.on_receive_fields = function(pos, formname, fields, sender)
+		nodedef.on_receive_fields = function(pos, _formname, fields, sender)
 			if (fields.quit and not fields.key_enter_field)
 			or not pipeworks.may_configure(pos, sender) then
 				return
@@ -471,7 +483,7 @@ for _, data in ipairs({
 			set_filter_formspec(data, meta)
 			set_filter_infotext(data, meta)
 		end
-		node.digilines = {
+		nodedef.digilines = {
 			effector = {
 				action = function(pos, node, channel, msg)
 					local meta = core.get_meta(pos)
@@ -483,7 +495,7 @@ for _, data in ipairs({
 			},
 		}
 	else
-		node.on_receive_fields = function(pos, formname, fields, sender)
+		nodedef.on_receive_fields = function(pos, _formname, fields, sender)
 			if not pipeworks.may_configure(pos, sender) then return end
 			fs_helpers.on_receive_fields(pos, fields)
 			local meta = core.get_meta(pos)
@@ -495,18 +507,18 @@ for _, data in ipairs({
 			set_filter_formspec(data, meta)
 			set_filter_infotext(data, meta)
 		end
-		node.mesecons = {
+		nodedef.mesecons = {
 			effector = {
 				action_on = function(pos, node)
 					punch_filter(data, pos, node)
 				end,
 			},
 		}
-		node.on_punch = function (pos, node, puncher)
+		nodedef.on_punch = function (pos, node, _puncher)
 			punch_filter(data, pos, node)
 		end
-		node._mcl_redstone = {
-			connects_to = function(node, dir)
+		nodedef._mcl_redstone = {
+			connects_to = function(_node, _dir)
 				return true
 			end,
 			update = function(pos, node)
@@ -519,7 +531,7 @@ for _, data in ipairs({
 
 
 
-	core.register_node("pipeworks:"..data.name, node)
+	core.register_node("pipeworks:"..data.name, nodedef)
 	pipeworks.ui_cat_tube_list[#pipeworks.ui_cat_tube_list+1] = "pipeworks:"..data.name
 end
 
