@@ -7,7 +7,7 @@
 This mod uses nodeboxes to supply a complete set of 3D pipes and tubes,
 along devices that work with them.
 
-See [the wiki](https://github.com/mt-mods/pipeworks/wiki/) for detailed
+See [the docs](https://github.com/mt-mods/pipeworks/tree/master/docs) for detailed
 information about usage of this mod.
 
 Unlike the previous version of this mod, these pipes are rounded, and when
