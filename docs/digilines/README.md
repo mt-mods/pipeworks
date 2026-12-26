@@ -40,7 +40,8 @@ Note: pipeworks doesn't limit how fast you can send messages to its nodes, but y
 
 ## Digiline Filter-Injector
 
-- Sending an itemstring (like `"default:dirt 99"`) will push out 99 dirt.
+- Sending an itemstring will push out one of the specified item. (example: sending `"default:dirt"` will push out 1 dirt)
+- Sending `"<itemstring> <count>"` will push out `<count>` of the specified item. (example: sending `"default:dirt 99"` will push out 99 dirt)
 - Sending a table gives more control:
 
 ```lua
