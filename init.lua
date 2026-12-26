@@ -135,6 +135,7 @@ end
 if core.get_modpath("mtt") and mtt.enabled then
 	dofile(pipeworks.modpath.."/mtt/smoketests.spec.lua")
 	dofile(pipeworks.modpath.."/mtt/network.spec.lua")
+	dofile(pipeworks.modpath.."/mtt/wielder.spec.lua")
 end
 
 core.log("info", "Pipeworks loaded!")

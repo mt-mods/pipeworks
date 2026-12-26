@@ -45,6 +45,10 @@ local function wielder_action(def, pos, node, index)
 	if not wield_index and not def.wield_hand then
 		return
 	end
+	if def.eject_drops and inv:get_size("main") == 0 then
+		-- Some old node breakers are missing the inventory used for drops
+		inv:set_size("main", 32)
+	end
 	local dir = core.facedir_to_dir(node.param2)
 	local fakeplayer = fakelib.create_player({
 		name = meta:get_string("owner"),
@@ -62,7 +66,8 @@ local function wielder_action(def, pos, node, index)
 	}
 	def.action(fakeplayer, pointed)
 	if def.eject_drops then
-		for i, stack in ipairs(inv:get_list("main")) do
+		-- The inventory won't exist if the action removed this node
+		for i, stack in ipairs(inv:get_list("main") or {}) do
 			if not stack:is_empty() then
 				pipeworks.tube_inject_item(pos, pos, dir, stack)
 				inv:set_stack("main", i, ItemStack(""))
