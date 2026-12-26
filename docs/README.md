@@ -5,4 +5,3 @@
 - [Digilines](digilines/): controlling pipeworks nodes with digilines
 - [Item tags](tags/): tagging items in tubes and routing by tag
 - [API](api/): functions for other mods
-- [mod.conf](mod.conf/)
