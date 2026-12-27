@@ -11,7 +11,7 @@ Note: This may be incomplete and can change at any time.
 * `pipeworks.scan_for_tube_objects(pos)`
 * `pipeworks.notvel(possibilities, vel)`
   * `possibilities` is a list of vectors.
-  * Returns the all entries `val` of `possibilities` where `val.x ~= -vel.x or val.y ~= -vel.y or val.z ~= -vel.z` in a new list.
+  * Returns all entries `val` of `possibilities` where `val.x ~= -vel.x or val.y ~= -vel.y or val.z ~= -vel.z` in a new list.
 * `pipeworks.register_tube(name, def, ...)`
 * `pipeworks.after_dig(pos)`
 * `pipeworks.after_place(pos)`
