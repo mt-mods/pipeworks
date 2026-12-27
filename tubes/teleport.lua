@@ -137,6 +137,7 @@ local function set_tube(pos, channel, cr)
 	local tube = tube_db[hash]
 	if tube then
 		if tube.channel ~= channel or tube.cr ~= cr then
+			receiver_cache[tube.channel] = nil
 			tube.channel = channel
 			tube.cr = cr
 			save_tube(hash)

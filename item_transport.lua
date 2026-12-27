@@ -76,25 +76,43 @@ function pipeworks.notvel(tbl, vel)
 	return tbl2
 end
 
-local tube_item_count = {}
+local adjlist_cache = {}
 
-core.register_globalstep(function(_dtime)
-	if not luaentity.entities then
-		return
+local function get_adjlist(pos)
+	local str = core.get_meta(pos):get_string("adjlist")
+	local adjlist = adjlist_cache[str]
+	if not adjlist then
+		adjlist = core.deserialize(str) or default_adjlist
+		adjlist_cache[str] = adjlist
 	end
-	tube_item_count = {}
-	for _, entity in pairs(luaentity.entities) do
-		if entity.name == "pipeworks:tubed_item" then
-			local h = core.hash_node_position(vector.round(entity._pos))
-			tube_item_count[h] = (tube_item_count[h] or 0) + 1
+	return adjlist
+end
+
+local tube_item_count
+
+local function get_tube_item_count(pos)
+	if not tube_item_count then
+		tube_item_count = {}
+		for _, entity in pairs(luaentity.entities) do
+			if entity.name == "pipeworks:tubed_item" then
+				local h = core.hash_node_position(vector.round(entity._pos))
+				tube_item_count[h] = (tube_item_count[h] or 0) + 1
+			end
 		end
 	end
-end)
+	return tube_item_count[core.hash_node_position(pos)] or 0
+end
+
+if enable_max_limit then
+	core.register_globalstep(function(_dtime)
+		tube_item_count = nil
+	end)
+end
 
 
 
 -- tube overload mechanism:
--- when the tube's item count (tracked in the above tube_item_count table)
+-- when the tube's item count (from get_tube_item_count() above)
 -- exceeds the limit configured per tube, replace it with a broken one.
 
 function pipeworks.break_tube(pos)
@@ -108,8 +126,7 @@ end
 
 local crunch_tube = function(pos, _cnode, _cmeta)
 	if enable_max_limit then
-		local h = core.hash_node_position(pos)
-		local itemcount = tube_item_count[h] or 0
+		local itemcount = get_tube_item_count(pos)
 		if itemcount > max_tube_limit then
 			pipeworks.logger("Warning - a tube at "..core.pos_to_string(pos).." broke due to too many items ("..itemcount..")")
 			pipeworks.break_tube(pos)
@@ -130,10 +147,7 @@ local function go_next_compat(pos, cnode, _cmeta, cycledir, vel, stack, owner, t
 	if def and def.tube and def.tube.can_go then
 		can_go = def.tube.can_go(pos, cnode, vel, stack, tags)
 	else
-		local adjlist_string = core.get_meta(pos):get_string("adjlist")
-		local adjlist = core.deserialize(adjlist_string) or default_adjlist -- backward compat: if not found, use old behavior: all directions
-
-		can_go = pipeworks.notvel(adjlist, vel)
+		can_go = pipeworks.notvel(get_adjlist(pos), vel)
 	end
 	-- can_go() is expected to return an array-like table of candidate offsets.
 	-- for each one, look at the node at that offset and determine if it can accept the item.

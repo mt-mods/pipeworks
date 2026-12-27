@@ -42,6 +42,31 @@ local function set_filter_formspec(data, meta)
 	meta:set_string("formspec", formspec)
 end
 
+-- Nodes that need a different input inventory than the one in their definition
+local input_special_cases = {
+	["technic:mv_electric_furnace"] = "dst",
+	["technic:mv_electric_furnace_active"] = "dst",
+	["technic:mv_alloy_furnace"] = "dst",
+	["technic:mv_alloy_furnace_active"] = "dst",
+	["technic:mv_centrifuge"] = "dst",
+	["technic:mv_centrifuge_active"] = "dst",
+	["technic:mv_compressor"] = "dst",
+	["technic:mv_compressor_active"] = "dst",
+	["technic:mv_extractor"] = "dst",
+	["technic:mv_extractor_active"] = "dst",
+	["technic:mv_grinder"] = "dst",
+	["technic:mv_grinder_active"] = "dst",
+	["technic:tool_workshop"] = "src",
+	["technic:mv_freezer"] = "dst",
+	["technic:mv_freezer_active"] = "dst",
+	["technic:hv_electric_furnace"] = "dst",
+	["technic:hv_electric_furnace_active"] = "dst",
+	["technic:hv_compressor"] = "dst",
+	["technic:hv_compressor_active"] = "dst",
+	["technic:hv_grinder"] = "dst",
+	["technic:hv_grinder_active"] = "dst"
+}
+
 local function punch_filter(data, filtpos, filtnode, msg)
 	local filtmeta = core.get_meta(filtpos)
 	local filtinv = filtmeta:get_inventory()
@@ -53,30 +78,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 	if not fromnode then return end
 	local fromdef = core.registered_nodes[fromnode.name]
 	if not fromdef or not fromdef.tube then return end
-	local fromtube = table.copy(fromdef.tube)
-	local input_special_cases = {
-		["technic:mv_electric_furnace"] = "dst",
-		["technic:mv_electric_furnace_active"] = "dst",
-		["technic:mv_alloy_furnace"] = "dst",
-		["technic:mv_alloy_furnace_active"] = "dst",
-		["technic:mv_centrifuge"] = "dst",
-		["technic:mv_centrifuge_active"] = "dst",
-		["technic:mv_compressor"] = "dst",
-		["technic:mv_compressor_active"] = "dst",
-		["technic:mv_extractor"] = "dst",
-		["technic:mv_extractor_active"] = "dst",
-		["technic:mv_grinder"] = "dst",
-		["technic:mv_grinder_active"] = "dst",
-		["technic:tool_workshop"] = "src",
-		["technic:mv_freezer"] = "dst",
-		["technic:mv_freezer_active"] = "dst",
-		["technic:hv_electric_furnace"] = "dst",
-		["technic:hv_electric_furnace_active"] = "dst",
-		["technic:hv_compressor"] = "dst",
-		["technic:hv_compressor_active"] = "dst",
-		["technic:hv_grinder"] = "dst",
-		["technic:hv_grinder_active"] = "dst"
-	}
+	local fromtube = fromdef.tube
 
 	-- make sure there's something appropriate to inject the item into
 	local topos = vector.add(filtpos, dir)
@@ -90,10 +92,8 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return
 	end
 
-	if fromtube then
-		fromtube.input_inventory = input_special_cases[fromnode.name] or fromtube.input_inventory
-	end
-	if not (fromtube and fromtube.input_inventory) then return end
+	local input_inventory = input_special_cases[fromnode.name] or fromtube.input_inventory
+	if not input_inventory then return end
 
 	local slotseq_mode
 	local exmatch_mode
@@ -226,10 +226,17 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		fromtube.before_filter(frompos)
 	end
 
+	local fromlist, fromlist_name
+
 	local function grabAndFire(frominvname, filterfor)
 		local sposes = {}
-		if not frominvname or not frominv:get_list(frominvname) then return end
-		for spos,stack in ipairs(frominv:get_list(frominvname)) do
+		if not frominvname then return end
+		if not fromlist or fromlist_name ~= frominvname then
+			fromlist = frominv:get_list(frominvname)
+			fromlist_name = frominvname
+		end
+		if not fromlist then return end
+		for spos,stack in ipairs(fromlist) do
 			local matches
 			if filterfor == "" then
 				matches = stack:get_name() ~= ""
@@ -267,6 +274,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 			end
 		end
 		if #sposes == 0 then return false end
+		fromlist = nil
 		if slotseq_mode == 1 then
 			for i = #sposes, 2, -1 do
 				local j = math.random(i)
@@ -364,7 +372,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return true
 	end
 
-	for _, frominvname in ipairs(type(fromtube.input_inventory) == "table" and fromtube.input_inventory or {fromtube.input_inventory}) do
+	for _, frominvname in ipairs(type(input_inventory) == "table" and input_inventory or {input_inventory}) do
 		local done = false
 		for _, filterfor in ipairs(filters) do
 			if grabAndFire(frominvname, filterfor) then

@@ -1,7 +1,15 @@
 -- autorouting for pneumatic tubes
 
+local tube_set = {}
+local tube_set_size = 0
+
 local function is_tube(nodename)
-	return pipeworks.table_contains(pipeworks.tubenodes, nodename)
+	local tubenodes = pipeworks.tubenodes
+	for i = tube_set_size + 1, #tubenodes do
+		tube_set[tubenodes[i]] = true
+		tube_set_size = i
+	end
+	return tube_set[nodename] == true
 end
 
 --a function for determining which side of the node we are on

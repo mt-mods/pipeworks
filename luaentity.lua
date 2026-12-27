@@ -79,13 +79,34 @@ if pipeworks.use_real_entities then
 				z = math.floor(pos.z / 16)}
 	end
 
+	local player_blocks = {}
+
+	local function update_player_blocks()
+		local players = core.get_connected_players()
+		local changed = #players ~= #player_blocks
+		for i, player in ipairs(players) do
+			local hash = core.hash_node_position(get_blockpos(player:get_pos()))
+			if player_blocks[i] ~= hash then
+				player_blocks[i] = hash
+				changed = true
+			end
+		end
+		for i = #player_blocks, #players + 1, -1 do
+			player_blocks[i] = nil
+		end
+		return changed
+	end
+
 	move_entities_globalstep_part1 = function(_dtime)
+		if not update_player_blocks() then
+			return
+		end
 		local active_block_range = tonumber(core.settings:get("active_block_range")) or 2
 		for key in pairs(active_blocks) do
 			active_blocks[key] = nil
 		end
-		for _, player in ipairs(core.get_connected_players()) do
-			local blockpos = get_blockpos(player:get_pos())
+		for _, hash in ipairs(player_blocks) do
+			local blockpos = core.get_position_from_hash(hash)
 			local minpx = blockpos.x - active_block_range
 			local minpy = blockpos.y - active_block_range
 			local minpz = blockpos.z - active_block_range
