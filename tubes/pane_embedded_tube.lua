@@ -12,9 +12,6 @@ local pane_box = {
 	}
 }
 
-local texture_alpha_mode = core.features.use_texture_alpha_string_modes
-	and "clip" or true
-
 core.register_node("pipeworks:steel_pane_embedded_tube", {
 	drawtype = "nodebox",
 	description = S("Airtight panel embedded tube"),
@@ -26,7 +23,7 @@ core.register_node("pipeworks:steel_pane_embedded_tube", {
 		pipeworks.make_tube_tile("pipeworks_pane_embedded_tube_ends.png"),
 		pipeworks.make_tube_tile("pipeworks_pane_embedded_tube_ends.png"),
 	},
-	use_texture_alpha = texture_alpha_mode,
+	use_texture_alpha = "clip",
 	node_box = pane_box,
 	selection_box = pane_box,
 	collision_box = pane_box,

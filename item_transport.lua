@@ -413,9 +413,6 @@ luaentity.register_entity("pipeworks:tubed_item", {
 		if not found_next then
 			if pipeworks.drop_on_routing_fail or not tube_present or
 					core.get_item_group(rev_node.name,"tube") ~= 1 then
-				-- Using add_item instead of item_drop since this makes pipeworks backward
-				-- compatible with Minetest 0.4.13.
-				-- Using item_drop here makes Minetest 0.4.13 crash.
 				local dropped_item = core.add_item(self.start_pos, stack)
 				if dropped_item then
 					dropped_item:set_velocity(vector.multiply(velocity, 5))

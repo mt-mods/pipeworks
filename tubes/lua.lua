@@ -879,9 +879,6 @@ local tiles_on_off = {
 	R270 = "^(pipeworks_lua_tube_port_%s.png^[transformR270)"
 }
 
-local texture_alpha_mode = core.features.use_texture_alpha_string_modes
-	and "clip" or true
-
 for red    = 0, 1 do -- 0 = off  1 = on
 for blue   = 0, 1 do
 for yellow = 0, 1 do
@@ -990,7 +987,7 @@ for white  = 0, 1 do
 		description = S("Lua controlled Tube"),
 		drawtype = "nodebox",
 		tiles = tiles,
-		use_texture_alpha = texture_alpha_mode,
+		use_texture_alpha = "clip",
 		paramtype = "light",
 		is_ground_content = false,
 		groups = groups,
@@ -1123,7 +1120,7 @@ tiles_burnt[4] = tiles_burnt[4].."^(pipeworks_lua_tube_port_burnt.png^[transform
 core.register_node(BASENAME .. "_burnt", {
 	drawtype = "nodebox",
 	tiles = tiles_burnt,
-	use_texture_alpha = texture_alpha_mode,
+	use_texture_alpha = "clip",
 	is_burnt = true,
 	paramtype = "light",
 	is_ground_content = false,

@@ -1,8 +1,6 @@
 local S = core.get_translator("pipeworks")
 local new_flow_logic_register = pipeworks.flowables.register
 
-local texture_alpha_mode = core.features.use_texture_alpha_string_modes
-
 local polys = ""
 if pipeworks.enable_lowpoly then
 	polys = "_lowpoly"
@@ -148,7 +146,7 @@ for s in ipairs(states) do
 		drawtype = "mesh",
 		mesh = "pipeworks_pump"..polys..".obj",
 		tiles = { "pipeworks_pump_"..states[s]..".png" },
-		use_texture_alpha = texture_alpha_mode and "clip" or true,
+		use_texture_alpha = "clip",
 		paramtype = "light",
 		paramtype2 = "facedir",
 		groups = dgroups,
@@ -305,7 +303,7 @@ core.register_node("pipeworks:grating", {
 		"pipeworks_grating_sides.png",
 		"pipeworks_grating_sides.png"
 	},
-	use_texture_alpha = texture_alpha_mode and "clip" or true,
+	use_texture_alpha = "clip",
 	drawtype = "nodebox",
 	node_box = {
 		type = "fixed",
@@ -377,7 +375,7 @@ core.register_node(nodename_spigot_loaded, {
 		core.registered_nodes[pipeworks.liquids.water.source].tiles[1],
 		{ name = "pipeworks_spigot.png" }
 	},
-	use_texture_alpha = texture_alpha_mode and "blend" or true,
+	use_texture_alpha = "blend",
 	sunlight_propagates = true,
 	paramtype = "light",
 	paramtype2 = "facedir",
