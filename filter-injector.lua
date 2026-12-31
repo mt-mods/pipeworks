@@ -245,30 +245,47 @@ local function punch_filter(data, filtpos, filtnode, msg)
 				local fgroup = filterfor.group
 				local fwear = filterfor.wear
 				local fmetadata = filterfor.metadata
-				matches = (not fname                                             -- If there's a name filter,
-				           or stack:get_name() == fname)                         --  it must match.
+				matches =
+					-- If there's a name filter,
+					(not fname
+					       -- it must match.
+				           or stack:get_name() == fname)
 
-				          and (not fgroup                                        -- If there's a group filter,
-				               or (type(fgroup) == "string"                      --  it must be a string
-				                   and core.get_item_group(                      --  and it must match.
-				                                stack:get_name(), fgroup) ~= 0))
+					      -- If there's a group filter,
+				          and (not fgroup
+					           -- it must be a string
+				               or (type(fgroup) == "string"
+					               -- and it must match.
+				                   and core.get_item_group(stack:get_name(), fgroup) ~= 0))
 
-				          and (not fwear                                         -- If there's a wear filter:
-				               or (type(fwear) == "number"                       --  If it's a number,
-				                   and stack:get_wear() == fwear)                --   it must match.
-				               or (type(fwear) == "table"                        --  If it's a table:
-				                   and (not fwear[1]                             --   If there's a lower bound,
-				                        or (type(fwear[1]) == "number"           --    it must be a number
-				                            and fwear[1] <= stack:get_wear()))   --    and it must be <= the actual wear.
-				                   and (not fwear[2]                             --   If there's an upper bound
-				                        or (type(fwear[2]) == "number"           --    it must be a number
-				                            and stack:get_wear() < fwear[2]))))  --    and it must be > the actual wear.
-				                                                                 --  If the wear filter is of any other type, fail.
+					      -- If there's a wear filter:
+				          and (not fwear
+					           -- If it's a number,
+				               or (type(fwear) == "number"
+					               -- it must match.
+				                   and stack:get_wear() == fwear)
+					           -- If it's a table:
+				               or (type(fwear) == "table"
+					               -- If there's a lower bound,
+				                   and (not fwear[1]
+					                    -- it must be a number
+				                        or (type(fwear[1]) == "number"
+					                        -- and it must be <= the actual wear.
+				                            and fwear[1] <= stack:get_wear()))
+					               -- If there's an upper bound,
+				                   and (not fwear[2]
+					                    -- it must be a number
+				                        or (type(fwear[2]) == "number"
+					                        -- and the actual wear must be < it.
+				                            and stack:get_wear() < fwear[2]))))
+				               -- If it's of any other type, fail.
 
-				          and (not fmetadata                                     -- If there's a metadata filter,
-				               or (type(fmetadata) == "string"                   --  it must be a string
-				                   and stack:get_meta():get_string("")           --  and the item metadata's string representation
-				                       == fmetadata))                            --  must match it.
+					      -- If there's a metadata filter,
+				          and (not fmetadata
+					           -- it must be a string
+				               or (type(fmetadata) == "string"
+					               -- and it must match the item metadata's string representation.
+				                   and stack:get_meta():get_string("") == fmetadata))
 			end
 			if matches then
 				table.insert(sposes, spos)
