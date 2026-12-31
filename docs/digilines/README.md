@@ -41,7 +41,7 @@ Note: pipeworks doesn't limit how fast you can send messages to its nodes, but y
 ## Digiline Filter-Injector
 
 - Sending an itemstring will push out one of the specified item. (example: sending `"default:dirt"` will push out 1 dirt)
-- Sending `"<itemstring> <count>"` will push out `<count>` of the specified item. (example: sending `"default:dirt 99"` will push out 99 dirt)
+- Sending `"<itemstring> <count>"` requests up to `<count>` items (for example, `"default:dirt 99"`). With exact matching enabled, the injector skips the request if it cannot take the full count.
 - Sending a table gives more control:
 
 ```lua
@@ -77,7 +77,7 @@ See [Item tags](../tags/) for more about tags.
 
 ### Examples
 
-Pushing out 99 dirt:
+Requesting up to 99 dirt with exact matching off:
 
 ```lua
 {
@@ -86,8 +86,27 @@ Pushing out 99 dirt:
 }
 ```
 
-Pushing out 99 of anything:
+Requesting up to 99 items of any kind with exact matching off:
 
 ```lua
 {count = 99}
 ```
+
+To request exactly 99 dirt or fall back to 10 cobble, send this table on the
+injector's channel:
+
+```lua
+{
+	exmatch = true,
+	[1] = "default:dirt 99",
+	[2] = "default:cobble 10",
+}
+```
+
+For example, if the source chest has only 40 dirt and 20 cobble, the injector
+leaves the dirt in place and takes 10 cobble. It stops at the first successful
+filter. If neither count is available, nothing moves.
+
+The injector remembers `exmatch` for later messages, including itemstrings.
+Send `{exmatch = false, nofire = true}` to allow partial counts again without
+moving items.
