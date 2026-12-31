@@ -48,7 +48,7 @@ function pipeworks.override_chest(chestname, override, connect_sides)
 	elseif old_def.on_rotate ~= nil then
 		old_on_rotate = old_def.on_rotate
 	else
-		old_on_rotate = function()  end
+		old_on_rotate = function(_pos, _node, _user, _mode, _new_param2) end
 	end
 	-- on_rotate = false -> rotation disabled, no need to update tubes
 	-- everything else: undefined by the most common screwdriver mods
@@ -63,12 +63,12 @@ function pipeworks.override_chest(chestname, override, connect_sides)
 	end
 
 	override.tube = {
-		insert_object = function(pos, node, stack, direction)
+		insert_object = function(pos, _node, stack, _direction)
 			local meta = core.get_meta(pos)
 			local inv = meta:get_inventory()
 			return inv:add_item("main", stack)
 		end,
-		can_insert = function(pos, node, stack, direction)
+		can_insert = function(pos, _node, stack, _direction)
 			local meta = core.get_meta(pos)
 			local inv = meta:get_inventory()
 			if meta:get_int("splitstacks") == 1 then

@@ -19,11 +19,11 @@ if core.get_modpath("mesecons") and pipeworks.enable_detector_tube then
 			inventory_image = "pipeworks_detector_tube_inv.png",
 			plain = { "pipeworks_detector_tube_plain.png" },
 			node_def = {
-				tube = {can_go = function(pos, node, velocity, stack)
+				tube = {can_go = function(pos, _node, velocity, _stack)
 						 local meta = core.get_meta(pos)
 						 local nitems = meta:get_int("nitems")+1
 						 meta:set_int("nitems", nitems)
-						 local saved_pos = vector.new(pos)
+						 local saved_pos = vector.copy(pos)
 						 core.after(detector_tube_step, after_break, saved_pos)
 						 return pipeworks.notvel(pipeworks.meseadjlist,velocity)
 					end},
@@ -55,7 +55,7 @@ if core.get_modpath("mesecons") and pipeworks.enable_detector_tube then
 			inventory_image = "pipeworks_detector_tube_inv.png",
 			plain = { "pipeworks_detector_tube_plain.png" },
 			node_def = {
-				tube = {can_go = function(pos, node, velocity, stack)
+				tube = {can_go = function(pos, _node, velocity, _stack)
 						local node = core.get_node(pos)
 						local name = node.name
 						local fdir = node.param2
@@ -90,19 +90,19 @@ if digiline_enabled and pipeworks.enable_digiline_detector_tube then
 			inventory_image = "pipeworks_digiline_detector_tube_inv.png",
 			plain = { "pipeworks_digiline_detector_tube_plain.png" },
 			node_def = {
-				tube = {can_go = function(pos, node, velocity, stack)
+				tube = {can_go = function(pos, _node, velocity, stack)
 						local meta = core.get_meta(pos)
 
 						local setchan = meta:get_string("channel")
 
-						digilines.receptor_send(pos, digilines.rules.default, setchan, stack:to_table())
+						digilines.receptor_send(pos, pipeworks.digilines_rules, setchan, stack:to_table())
 
 						return pipeworks.notvel(pipeworks.meseadjlist, velocity)
 					end},
 				on_construct = function(pos)
 					core.get_meta(pos):set_string("formspec", formspec)
 				end,
-				on_receive_fields = function(pos, formname, fields, sender)
+				on_receive_fields = function(pos, _formname, fields, sender)
 					if not fields.channel or not pipeworks.may_configure(pos, sender) then
 						return
 					end
@@ -112,7 +112,7 @@ if digiline_enabled and pipeworks.enable_digiline_detector_tube then
 				digilines = {
 					receptor = {},
 					effector = {
-						action = function(pos,node,channel,msg) end
+						action = function(_pos,_node,_channel,_msg) end
 					},
 					wire = {
 						rules = pipeworks.digilines_rules

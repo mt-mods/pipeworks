@@ -173,22 +173,46 @@ local function set_port_states(pos, ports)
 		-- Remember which output was turned off and ignore next "off" event.
 		local meta = core.get_meta(pos)
 		local ign = core.deserialize(meta:get_string("ignore_offevents"), true) or {}
-		if ports.red    and not vports.red    and not mesecon.is_powered(pos, rules.red)    then ign.red    = true end
-		if ports.blue   and not vports.blue   and not mesecon.is_powered(pos, rules.blue)   then ign.blue   = true end
-		if ports.yellow and not vports.yellow and not mesecon.is_powered(pos, rules.yellow) then ign.yellow = true end
-		if ports.green  and not vports.green  and not mesecon.is_powered(pos, rules.green)  then ign.green  = true end
-		if ports.black  and not vports.black  and not mesecon.is_powered(pos, rules.black)  then ign.black  = true end
-		if ports.white  and not vports.white  and not mesecon.is_powered(pos, rules.white)  then ign.white  = true end
+		if ports.red and not vports.red and not mesecon.is_powered(pos, rules.red) then
+			ign.red = true
+		end
+		if ports.blue and not vports.blue and not mesecon.is_powered(pos, rules.blue) then
+			ign.blue = true
+		end
+		if ports.yellow and not vports.yellow and not mesecon.is_powered(pos, rules.yellow) then
+			ign.yellow = true
+		end
+		if ports.green and not vports.green and not mesecon.is_powered(pos, rules.green) then
+			ign.green = true
+		end
+		if ports.black and not vports.black and not mesecon.is_powered(pos, rules.black) then
+			ign.black = true
+		end
+		if ports.white and not vports.white and not mesecon.is_powered(pos, rules.white) then
+			ign.white = true
+		end
 		meta:set_string("ignore_offevents", core.serialize(ign))
 
 		core.swap_node(pos, {name = new_name, param2 = node.param2})
 
-		if ports.red    ~= vports.red    then set_port(pos, rules.red,    ports.red)    end
-		if ports.blue   ~= vports.blue   then set_port(pos, rules.blue,   ports.blue)   end
-		if ports.yellow ~= vports.yellow then set_port(pos, rules.yellow, ports.yellow) end
-		if ports.green  ~= vports.green  then set_port(pos, rules.green,  ports.green)  end
-		if ports.black  ~= vports.black  then set_port(pos, rules.black,  ports.black)  end
-		if ports.white  ~= vports.white  then set_port(pos, rules.white,  ports.white)  end
+		if ports.red ~= vports.red then
+			set_port(pos, rules.red, ports.red)
+		end
+		if ports.blue ~= vports.blue then
+			set_port(pos, rules.blue, ports.blue)
+		end
+		if ports.yellow ~= vports.yellow then
+			set_port(pos, rules.yellow, ports.yellow)
+		end
+		if ports.green ~= vports.green then
+			set_port(pos, rules.green, ports.green)
+		end
+		if ports.black ~= vports.black then
+			set_port(pos, rules.black, ports.black)
+		end
+		if ports.white ~= vports.white then
+			set_port(pos, rules.white, ports.white)
+		end
 	end
 end
 
@@ -205,7 +229,7 @@ local function burn_controller(pos)
 	core.after(0.2, mesecon.receptor_off, pos, mesecon.rules.flat)
 end
 
-local function overheat(pos, meta)
+local function overheat(pos)
 	if mesecon.do_overheat(pos) then -- If too hot
 		burn_controller(pos)
 		return true
@@ -232,6 +256,7 @@ end
 
 local function safe_print(param)
 	if (core.settings:get("pipeworks_lua_tube_print_behavior") or "log") == "log" then
+		-- flint: allow(incorrect_standard_library_use)
 		local string_meta = getmetatable("")
 		local sandbox = string_meta.__index
 		string_meta.__index = string -- Leave string sandbox temporarily
@@ -248,6 +273,7 @@ end
 -- the server. Therefore, limit max. length of generated string.
 local function safe_string_rep(str, n)
 	if #str * n > mesecon.setting("luacontroller_string_rep_max", 64000) then
+		-- flint: allow(incorrect_standard_library_use)
 		debug.sethook() -- Clear hook
 		error("string.rep: string length overflow", 2)
 	end
@@ -259,6 +285,7 @@ end
 -- Therefore, limit string.find to patternless matching.
 local function safe_string_find(...)
 	if (select(4, ...)) ~= true then
+		-- flint: allow(incorrect_standard_library_use)
 		debug.sethook() -- Clear hook
 		error("string.find: 'plain' (fourth parameter) must always be true in a lua controlled tube")
 	end
@@ -276,15 +303,15 @@ local function remove_functions(x)
 	-- writing mem.test = mem in the lua controlled tube will lead to infinite recursion
 	local seen = {}
 
-	local function rfuncs(x)
-		if x == nil then return end
-		if seen[x] then return end
-		seen[x] = true
-		if type(x) ~= "table" then return end
+	local function rfuncs(val)
+		if val == nil then return end
+		if seen[val] then return end
+		seen[val] = true
+		if type(val) ~= "table" then return end
 
-		for key, value in pairs(x) do
+		for key, value in pairs(val) do
 			if type(key) == "function" or type(value) == "function" then
-				x[key] = nil
+				val[key] = nil
 			else
 				if type(key) == "table" then
 					rfuncs(key)
@@ -301,15 +328,31 @@ local function remove_functions(x)
 	return x
 end
 
+local function check_interrupt_time(n)
+	if type(n) ~= "number" then
+		error("Delay must be a number")
+	end
+	if not (n > -math.huge and n < math.huge) then
+		error("Invalid number value (NaN or infinity)")
+	end
+	if n < 0 then
+		error("Delay cannot be negative")
+	end
+end
+
 -- The setting affects API so is not intended to be changeable at runtime
 local get_interrupt
 if mesecon.setting("luacontroller_lightweight_interrupts", false) then
 	-- use node timer
 	get_interrupt = function(pos, itbl, send_warning)
 		return (function(time, iid)
-			if type(time) ~= "number" then error("Delay must be a number") end
-			if iid ~= nil then send_warning("Interrupt IDs are disabled on this server") end
-			table.insert(itbl, function() core.get_node_timer(pos):start(time) end)
+			check_interrupt_time(time)
+			if iid ~= nil then
+				send_warning("Interrupt IDs are disabled on this server")
+			end
+			table.insert(itbl, function()
+				core.get_node_timer(pos):start(time)
+			end)
 		end)
 	end
 else
@@ -320,7 +363,7 @@ else
 		local function interrupt(time, iid)
 			-- NOTE: This runs within string metatable sandbox, so don't *rely* on anything of the form (""):y
 			-- Hence the values get moved out. Should take less time than original, so totally compatible
-			if type(time) ~= "number" then error("Delay must be a number") end
+			check_interrupt_time(time)
 			table.insert(itbl, function ()
 				-- Outside string metatable sandbox, can safely run this now
 				local luac_id = core.get_meta(pos):get_int("luac_id")
@@ -444,7 +487,7 @@ local function get_digiline_send(pos, itbl, send_warning)
 				send_warning("Channel string too long.")
 				return false
 			end
-		elseif (type(channel) ~= "string" and type(channel) ~= "number" and type(channel) ~= "boolean") then
+		elseif type(channel) ~= "string" and type(channel) ~= "number" and type(channel) ~= "boolean" then
 			send_warning("Channel must be string, number or boolean.")
 			return false
 		end
@@ -478,7 +521,9 @@ local function create_environment(pos, mem, event, itbl, send_warning)
 
 	-- Gather variables for the environment
 	local vports_copy = {}
-	for k, v in pairs(vports) do vports_copy[k] = v end
+	for k, v in pairs(vports) do
+		vports_copy[k] = v
+	end
 	local rports = get_real_port_states(pos)
 
 	-- Create new library tables on each call to prevent one Luacontroller
@@ -553,6 +598,7 @@ local function create_environment(pos, mem, event, itbl, send_warning)
 	env._G = env
 
 	for _, name in pairs(safe_globals) do
+		-- flint: allow(global_usage)
 		env[name] = _G[name]
 	end
 
@@ -561,6 +607,7 @@ end
 
 
 local function timeout()
+	-- flint: allow(incorrect_standard_library_use)
 	debug.sethook() -- Clear hook
 	error("Code timed out!", 2)
 end
@@ -576,6 +623,7 @@ local function create_sandbox(code, env)
 
 	-- Turn off JIT optimization for user code so that count
 	-- events are generated when adding debug hooks
+	-- flint: allow(global_usage)
 	if rawget(_G, "jit") then
 		jit.off(f, true)
 	end
@@ -587,8 +635,11 @@ local function create_sandbox(code, env)
 		-- after luacontroller_maxevents
 		debug.sethook(timeout, "", maxevents)
 		local ok, ret = pcall(f, ...)
+		-- flint: allow(incorrect_standard_library_use)
 		debug.sethook()  -- Clear hook
-		if not ok then error(ret, 0) end
+		if not ok then
+			error(ret, 0)
+		end
 		return ret
 	end
 end
@@ -603,7 +654,7 @@ local function save_memory(pos, meta, mem)
 	local memstring = core.serialize(remove_functions(mem))
 	local memsize_max = mesecon.setting("luacontroller_memsize", 100000)
 
-	if (#memstring <= memsize_max) then
+	if #memstring <= memsize_max then
 		meta:set_string("lc_memory", memstring)
 		meta:mark_as_private("lc_memory")
 	else
@@ -621,9 +672,8 @@ local function run_inner(pos, code, event)
 	if overheat(pos) then return true, "", nil end
 	if ignore_event(event, meta) then return true, "", nil end
 
-	-- Load code & mem from meta
-	local mem  = load_memory(meta)
-	local code = meta:get_string("code")
+	-- Load mem from meta
+	local mem = load_memory(meta)
 
 	-- 'Last warning' label.
 	local warning = ""
@@ -639,14 +689,15 @@ local function run_inner(pos, code, event)
 	local f, msg = create_sandbox(code, env)
 	if not f then return false, msg, nil end
 	-- Start string true sandboxing
+	-- flint: allow(incorrect_standard_library_use)
 	local onetruestring = getmetatable("")
 	-- If a string sandbox is already up yet inconsistent, something is very wrong
 	assert(onetruestring.__index == string)
 	onetruestring.__index = env.string
-	local success, msg = pcall(f)
+	local success, ret = pcall(f)
 	onetruestring.__index = string
 	-- End string true sandboxing
-	if not success then return false, msg, nil end
+	if not success then return false, ret, nil end
 	if type(env.port) ~= "table" then
 		return false, "Ports set are invalid.", nil
 	end
@@ -664,7 +715,7 @@ local function run_inner(pos, code, event)
 			return false, failure, nil
 		end
 	end
-	return true, warning, msg
+	return true, warning, ret
 end
 
 local function reset_formspec(meta, code, errmsg)
@@ -720,16 +771,16 @@ end
 
 mesecon.queue:add_function("pipeworks:lc_tube_interrupt", function (pos, luac_id, iid)
 	-- There is no lua_tube anymore / it has been reprogrammed / replaced / burnt
-	if (core.get_meta(pos):get_int("luac_id") ~= luac_id) then return end
-	if (core.registered_nodes[core.get_node(pos).name].is_burnt) then return end
+	if core.get_meta(pos):get_int("luac_id") ~= luac_id then return end
+	if core.registered_nodes[core.get_node(pos).name].is_burnt then return end
 	run(pos, {type="interrupt", iid = iid})
 end)
 
 mesecon.queue:add_function("pipeworks:lt_digiline_relay", function (pos, channel, luac_id, msg)
 	if not has_digilines then return end
 	-- This check is only really necessary because in case of server crash, old actions can be thrown into the future
-	if (core.get_meta(pos):get_int("luac_id") ~= luac_id) then return end
-	if (core.registered_nodes[core.get_node(pos).name].is_burnt) then return end
+	if core.get_meta(pos):get_int("luac_id") ~= luac_id then return end
+	if core.registered_nodes[core.get_node(pos).name].is_burnt then return end
 	-- The actual work
 	digilines.receptor_send(pos, digiline_rules_luatube, channel, msg)
 end)
@@ -761,7 +812,7 @@ local selection_box = {
 local digiline = {
 	receptor = {},
 	effector = {
-		action = function(pos, node, channel, msg)
+		action = function(pos, _node, channel, msg)
 			msg = clean_and_weigh_digiline_message(msg)
 			run(pos, {type = "digiline", channel = channel, msg = msg})
 		end
@@ -782,7 +833,7 @@ local function set_program(pos, code)
 	return run(pos, {type="program"})
 end
 
-local function on_receive_fields(pos, form_name, fields, sender)
+local function on_receive_fields(pos, _form_name, fields, sender)
 	if not fields.program then
 		return
 	end
@@ -827,9 +878,6 @@ local tiles_on_off = {
 	R180 = "^(pipeworks_lua_tube_port_%s.png^[transformR180)",
 	R270 = "^(pipeworks_lua_tube_port_%s.png^[transformR270)"
 }
-
-local texture_alpha_mode = core.features.use_texture_alpha_string_modes
-	and "clip" or true
 
 for red    = 0, 1 do -- 0 = off  1 = on
 for blue   = 0, 1 do
@@ -879,19 +927,43 @@ for white  = 0, 1 do
 
 	output_rules[cid] = {}
 	input_rules[cid] = {}
-	if red    == 1 then table.insert(output_rules[cid], rules.red)    end
-	if blue   == 1 then table.insert(output_rules[cid], rules.blue)   end
-	if yellow == 1 then table.insert(output_rules[cid], rules.yellow) end
-	if green  == 1 then table.insert(output_rules[cid], rules.green)  end
-	if black  == 1 then table.insert(output_rules[cid], rules.black)  end
-	if white  == 1 then table.insert(output_rules[cid], rules.white)  end
+	if red == 1 then
+		table.insert(output_rules[cid], rules.red)
+	end
+	if blue == 1 then
+		table.insert(output_rules[cid], rules.blue)
+	end
+	if yellow == 1 then
+		table.insert(output_rules[cid], rules.yellow)
+	end
+	if green == 1 then
+		table.insert(output_rules[cid], rules.green)
+	end
+	if black == 1 then
+		table.insert(output_rules[cid], rules.black)
+	end
+	if white == 1 then
+		table.insert(output_rules[cid], rules.white)
+	end
 
-	if red    == 0 then table.insert( input_rules[cid], rules.red)    end
-	if blue   == 0 then table.insert( input_rules[cid], rules.blue)   end
-	if yellow == 0 then table.insert( input_rules[cid], rules.yellow) end
-	if green  == 0 then table.insert( input_rules[cid], rules.green)  end
-	if black  == 0 then table.insert( input_rules[cid], rules.black)  end
-	if white  == 0 then table.insert( input_rules[cid], rules.white)  end
+	if red == 0 then
+		table.insert(input_rules[cid], rules.red)
+	end
+	if blue == 0 then
+		table.insert(input_rules[cid], rules.blue)
+	end
+	if yellow == 0 then
+		table.insert(input_rules[cid], rules.yellow)
+	end
+	if green == 0 then
+		table.insert(input_rules[cid], rules.green)
+	end
+	if black == 0 then
+		table.insert(input_rules[cid], rules.black)
+	end
+	if white == 0 then
+		table.insert(input_rules[cid], rules.white)
+	end
 
 	local mesecons = {
 		effector = {
@@ -915,7 +987,7 @@ for white  = 0, 1 do
 		description = S("Lua controlled Tube"),
 		drawtype = "nodebox",
 		tiles = tiles,
-		use_texture_alpha = texture_alpha_mode,
+		use_texture_alpha = "clip",
 		paramtype = "light",
 		is_ground_content = false,
 		groups = groups,
@@ -952,11 +1024,11 @@ for white  = 0, 1 do
 		tube = {
 			connect_sides = {front = 1, back = 1, left = 1, right = 1, top = 1, bottom = 1},
 			priority = 50,
-			can_go = function(pos, node, velocity, stack, tags)
+			can_go = function(pos, _node, velocity, stack, tags)
 				local src = {name = nil}
 				-- add color of the incoming tube explicitly; referring to rules, in case they change later
 				for _, rule in pairs(rules) do
-					if (-velocity.x == rule.x and -velocity.y == rule.y and -velocity.z == rule.z) then
+					if -velocity.x == rule.x and -velocity.y == rule.y and -velocity.z == rule.z then
 						src.name = rule.name
 						break
 					end
@@ -1048,7 +1120,7 @@ tiles_burnt[4] = tiles_burnt[4].."^(pipeworks_lua_tube_port_burnt.png^[transform
 core.register_node(BASENAME .. "_burnt", {
 	drawtype = "nodebox",
 	tiles = tiles_burnt,
-	use_texture_alpha = texture_alpha_mode,
+	use_texture_alpha = "clip",
 	is_burnt = true,
 	paramtype = "light",
 	is_ground_content = false,

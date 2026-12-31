@@ -9,7 +9,9 @@ local pipes_full_nodenames = {}
 local new_flow_logic_register = pipeworks.flowables.register
 
 local polys = ""
-if pipeworks.enable_lowpoly then polys = "_lowpoly" end
+if pipeworks.enable_lowpoly then
+	polys = "_lowpoly"
+end
 
 --~ local vti = {4, 3, 2, 1, 6, 5}
 local cconnects = {{}, {1}, {1, 2}, {1, 3}, {1, 3, 5}, {1, 2, 3}, {1, 2, 3, 5}, {1, 2, 3, 4}, {1, 2, 3, 4, 5}, {1, 2, 3, 4, 5, 6}}
@@ -95,7 +97,7 @@ for index, connects in ipairs(cconnects) do
 		pipenumber = index
 	})
 
-	local pgroups = {snappy = 3, pipe = 1, not_in_creative_inventory = 1, dig_generic = 4, axey = 1, handy = 1, pickaxey = 1}
+	pgroups = {snappy = 3, pipe = 1, not_in_creative_inventory = 1, dig_generic = 4, axey = 1, handy = 1, pickaxey = 1}
 
 	core.register_node("pipeworks:pipe_"..index.."_loaded", {
 		description = pipedesc,
@@ -193,10 +195,10 @@ if REGISTER_COMPATIBILITY then
 		nodenames = {"group:pipe_to_update"},
 		interval = 1,
 		chance = 1,
-		action = function(pos, node, active_object_count, active_object_count_wider)
+		action = function(pos, _node, _active_object_count, _active_object_count_wider)
 			local minp = {x = pos.x-1, y = pos.y-1, z = pos.z-1}
 			local maxp = {x = pos.x+1, y = pos.y+1, z = pos.z+1}
-			if table.getn(core.find_nodes_in_area(minp, maxp, "ignore")) == 0 then
+			if #core.find_nodes_in_area(minp, maxp, "ignore") == 0 then
 				pipeworks.scan_for_pipe_objects(pos)
 			end
 		end
@@ -233,7 +235,7 @@ core.register_abm({
 	nodenames = pipes_empty_nodenames,
 	interval = 1,
 	chance = 1,
-	action = function(pos, node, active_object_count, active_object_count_wider)
+	action = function(pos, node, _active_object_count, _active_object_count_wider)
 		pipeworks.check_for_inflows(pos,node)
 	end
 })
@@ -242,7 +244,7 @@ core.register_abm({
 	nodenames = pipes_full_nodenames,
 	interval = 1,
 	chance = 1,
-	action = function(pos, node, active_object_count, active_object_count_wider)
+	action = function(pos, node, _active_object_count, _active_object_count_wider)
 		pipeworks.check_sources(pos,node)
 	end
 })
@@ -251,7 +253,7 @@ core.register_abm({
 	nodenames = {"pipeworks:spigot","pipeworks:spigot_pouring"},
 	interval = 1,
 	chance = 1,
-	action = function(pos, node, active_object_count, active_object_count_wider)
+	action = function(pos, node, _active_object_count, _active_object_count_wider)
 		pipeworks.spigot_check(pos,node)
 	end
 })
@@ -260,7 +262,7 @@ core.register_abm({
 	nodenames = {"pipeworks:fountainhead","pipeworks:fountainhead_pouring"},
 	interval = 1,
 	chance = 1,
-	action = function(pos, node, active_object_count, active_object_count_wider)
+	action = function(pos, node, _active_object_count, _active_object_count_wider)
 		pipeworks.fountainhead_check(pos,node)
 	end
 })

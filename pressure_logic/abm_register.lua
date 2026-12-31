@@ -16,7 +16,7 @@ local register_flowlogic_abm = function(nodename)
 			nodenames = { nodename },
 			interval = 1,
 			chance = 1,
-			action = function(pos, node, active_object_count, active_object_count_wider)
+			action = function(pos, node, _active_object_count, _active_object_count_wider)
 				flowlogic.run(pos, node)
 			end
 		})

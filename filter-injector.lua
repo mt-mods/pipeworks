@@ -113,6 +113,31 @@ core.register_craftitem(filter_template_name, {
 	end,
 })
 
+-- Nodes that need a different input inventory than the one in their definition
+local input_special_cases = {
+	["technic:mv_electric_furnace"] = "dst",
+	["technic:mv_electric_furnace_active"] = "dst",
+	["technic:mv_alloy_furnace"] = "dst",
+	["technic:mv_alloy_furnace_active"] = "dst",
+	["technic:mv_centrifuge"] = "dst",
+	["technic:mv_centrifuge_active"] = "dst",
+	["technic:mv_compressor"] = "dst",
+	["technic:mv_compressor_active"] = "dst",
+	["technic:mv_extractor"] = "dst",
+	["technic:mv_extractor_active"] = "dst",
+	["technic:mv_grinder"] = "dst",
+	["technic:mv_grinder_active"] = "dst",
+	["technic:tool_workshop"] = "src",
+	["technic:mv_freezer"] = "dst",
+	["technic:mv_freezer_active"] = "dst",
+	["technic:hv_electric_furnace"] = "dst",
+	["technic:hv_electric_furnace_active"] = "dst",
+	["technic:hv_compressor"] = "dst",
+	["technic:hv_compressor_active"] = "dst",
+	["technic:hv_grinder"] = "dst",
+	["technic:hv_grinder_active"] = "dst"
+}
+
 local function punch_filter(data, filtpos, filtnode, msg)
 	local filtmeta = core.get_meta(filtpos)
 	local filtinv = filtmeta:get_inventory()
@@ -124,30 +149,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 	if not fromnode then return end
 	local fromdef = core.registered_nodes[fromnode.name]
 	if not fromdef or not fromdef.tube then return end
-	local fromtube = table.copy(fromdef.tube)
-	local input_special_cases = {
-		["technic:mv_electric_furnace"] = "dst",
-		["technic:mv_electric_furnace_active"] = "dst",
-		["technic:mv_alloy_furnace"] = "dst",
-		["technic:mv_alloy_furnace_active"] = "dst",
-		["technic:mv_centrifuge"] = "dst",
-		["technic:mv_centrifuge_active"] = "dst",
-		["technic:mv_compressor"] = "dst",
-		["technic:mv_compressor_active"] = "dst",
-		["technic:mv_extractor"] = "dst",
-		["technic:mv_extractor_active"] = "dst",
-		["technic:mv_grinder"] = "dst",
-		["technic:mv_grinder_active"] = "dst",
-		["technic:tool_workshop"] = "src",
-		["technic:mv_freezer"] = "dst",
-		["technic:mv_freezer_active"] = "dst",
-		["technic:hv_electric_furnace"] = "dst",
-		["technic:hv_electric_furnace_active"] = "dst",
-		["technic:hv_compressor"] = "dst",
-		["technic:hv_compressor_active"] = "dst",
-		["technic:hv_grinder"] = "dst",
-		["technic:hv_grinder_active"] = "dst"
-	}
+	local fromtube = fromdef.tube
 
 	-- make sure there's something appropriate to inject the item into
 	local topos = vector.add(filtpos, dir)
@@ -161,8 +163,8 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return
 	end
 
-	if fromtube then fromtube.input_inventory = input_special_cases[fromnode.name] or fromtube.input_inventory end
-	if not (fromtube and fromtube.input_inventory) then return end
+	local input_inventory = input_special_cases[fromnode.name] or fromtube.input_inventory
+	if not input_inventory then return end
 
 	local slotseq_mode
 	local exmatch_mode
@@ -180,7 +182,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 			local filternames = {[filterstack:get_name()] = true}
 			local filtercount = filterstack:get_count()
 			local filterwear = string.match(filter, "%S*:%S*%s%d%s(%d)") and filterstack:get_wear()
-			local filtermetadata = string.match(filter, "%S*:%S*%s%d%s%d(%s.*)") and filterstack:get_metadata()
+			local filtermetadata = string.match(filter, "%S*:%S*%s%d%s%d(%s.*)") and filterstack:get_meta():get_string("")
 
 			add_filter(filternames, nil, filtercount, filterwear, filtermetadata)
 		end
@@ -290,7 +292,9 @@ local function punch_filter(data, filtpos, filtnode, msg)
 			end
 		end
 	end
-	if #filters == 0 then table.insert(filters, "") end
+	if #filters == 0 then
+		table.insert(filters, "")
+	end
 
 	if slotseq_mode == nil then
 		slotseq_mode = filtmeta:get_int("slotseq_mode")
@@ -310,12 +314,21 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		local frommeta = core.get_meta(frompos)
 		frominv = frommeta:get_inventory()
 	end
-	if fromtube.before_filter then fromtube.before_filter(frompos) end
+	if fromtube.before_filter then
+		fromtube.before_filter(frompos)
+	end
+
+	local fromlist, fromlist_name
 
 	local function grabAndFire(frominvname, filterfor)
 		local sposes = {}
-		if not frominvname or not frominv:get_list(frominvname) then return end
-		for spos,stack in ipairs(frominv:get_list(frominvname)) do
+		if not frominvname then return end
+		if not fromlist or fromlist_name ~= frominvname then
+			fromlist = frominv:get_list(frominvname)
+			fromlist_name = frominvname
+		end
+		if not fromlist then return end
+		for spos,stack in ipairs(fromlist) do
 			local matches
 			if filterfor == "" then
 				matches = stack:get_name() ~= ""
@@ -347,11 +360,14 @@ local function punch_filter(data, filtpos, filtnode, msg)
 
 				          and (not fmetadata                                     -- If there's a metadata filter,
 				               or (type(fmetadata) == "string"                   --  it must be a string
-				                   and stack:get_metadata() == fmetadata))       --  and it must match.
+				                   and stack:get_meta():get_string("") == fmetadata))       --  and it must match.
 			end
-			if matches then table.insert(sposes, spos) end
+			if matches then
+				table.insert(sposes, spos)
+			end
 		end
 		if #sposes == 0 then return false end
+		fromlist = nil
 		if slotseq_mode == 1 then
 			for i = #sposes, 2, -1 do
 				local j = math.random(i)
@@ -449,7 +465,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		return true
 	end
 
-	for _, frominvname in ipairs(type(fromtube.input_inventory) == "table" and fromtube.input_inventory or {fromtube.input_inventory}) do
+	for _, frominvname in ipairs(type(input_inventory) == "table" and input_inventory or {input_inventory}) do
 		local done = false
 		for _, filterfor in ipairs(filters) do
 			if grabAndFire(frominvname, filterfor) then
@@ -459,7 +475,9 @@ local function punch_filter(data, filtpos, filtnode, msg)
 		end
 		if done then break end
 	end
-	if fromtube.after_filter then fromtube.after_filter(frompos) end
+	if fromtube.after_filter then
+		fromtube.after_filter(frompos)
+	end
 end
 
 for _, data in ipairs({
@@ -480,7 +498,7 @@ for _, data in ipairs({
 		digiline = true,
 	},
 }) do
-	local node = {
+	local nodedef = {
 		description = S("@1 Filter-Injector", data.wise_desc),
 		tiles = {
 			"pipeworks_"..data.name.."_top.png",
@@ -511,7 +529,7 @@ for _, data in ipairs({
 		end,
 		after_dig_node = pipeworks.after_dig,
 		on_rotate = pipeworks.on_rotate,
-		allow_metadata_inventory_put = function(pos, listname, index, stack, player)
+		allow_metadata_inventory_put = function(pos, _listname, index, stack, player)
 			if not pipeworks.may_configure(pos, player) then
 				return 0
 			end
@@ -519,7 +537,7 @@ for _, data in ipairs({
 			inv:set_stack("main", index, stack)
 			return 0
 		end,
-		allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+		allow_metadata_inventory_take = function(pos, _listname, index, stack, player)
 			if not pipeworks.may_configure(pos, player) then
 				return 0
 			end
@@ -529,7 +547,7 @@ for _, data in ipairs({
 			inv:set_stack("main", index, fake_stack)
 			return 0
 		end,
-		allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+		allow_metadata_inventory_move = function(pos, _from_list, _from_index, _to_list, _to_index, count, player)
 			if not pipeworks.may_configure(pos, player) then return 0 end
 			return count
 		end,
@@ -540,12 +558,12 @@ for _, data in ipairs({
 	}
 
 	if data.digiline then
-		node.groups.mesecon = nil
+		nodedef.groups.mesecon = nil
 		if not core.get_modpath("digilines") then
-			node.groups.not_in_creative_inventory = 1
+			nodedef.groups.not_in_creative_inventory = 1
 		end
 
-		node.on_receive_fields = function(pos, formname, fields, sender)
+		nodedef.on_receive_fields = function(pos, _formname, fields, sender)
 			if (fields.quit and not fields.key_enter_field)
 			or not pipeworks.may_configure(pos, sender) then
 				return
@@ -566,7 +584,7 @@ for _, data in ipairs({
 			set_filter_formspec(data, meta)
 			set_filter_infotext(data, meta)
 		end
-		node.digilines = {
+		nodedef.digilines = {
 			effector = {
 				action = function(pos, node, channel, msg)
 					local meta = core.get_meta(pos)
@@ -578,7 +596,7 @@ for _, data in ipairs({
 			},
 		}
 	else
-		node.on_receive_fields = function(pos, formname, fields, sender)
+		nodedef.on_receive_fields = function(pos, _formname, fields, sender)
 			if not pipeworks.may_configure(pos, sender) then return end
 			fs_helpers.on_receive_fields(pos, fields)
 			local meta = core.get_meta(pos)
@@ -590,18 +608,18 @@ for _, data in ipairs({
 			set_filter_formspec(data, meta)
 			set_filter_infotext(data, meta)
 		end
-		node.mesecons = {
+		nodedef.mesecons = {
 			effector = {
 				action_on = function(pos, node)
 					punch_filter(data, pos, node)
 				end,
 			},
 		}
-		node.on_punch = function (pos, node, puncher)
+		nodedef.on_punch = function (pos, node, _puncher)
 			punch_filter(data, pos, node)
 		end
-		node._mcl_redstone = {
-			connects_to = function(node, dir)
+		nodedef._mcl_redstone = {
+			connects_to = function(_node, _dir)
 				return true
 			end,
 			update = function(pos, node)
@@ -614,7 +632,7 @@ for _, data in ipairs({
 
 
 
-	core.register_node("pipeworks:"..data.name, node)
+	core.register_node("pipeworks:"..data.name, nodedef)
 	pipeworks.ui_cat_tube_list[#pipeworks.ui_cat_tube_list+1] = "pipeworks:"..data.name
 end
 

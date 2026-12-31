@@ -36,7 +36,7 @@ if pipeworks.enable_mese_tube then
 			short = "pipeworks_mese_tube_short.png",
 			no_facedir = true,  -- Must use old tubes, since the textures are rotated with 6d ones
 			node_def = {
-				tube = {can_go = function(pos, node, velocity, stack)
+				tube = {can_go = function(pos, _node, _velocity, stack)
 						 local tbl, tbln = {}, 0
 						 local found, foundn = {}, 0
 						 local meta = core.get_meta(pos)
@@ -90,7 +90,7 @@ if pipeworks.enable_mese_tube then
 					end
 					return pipeworks.after_place(pos, placer, itemstack, pointed_thing)
 				end,
-				on_receive_fields = function(pos, formname, fields, sender)
+				on_receive_fields = function(pos, _formname, fields, sender)
 					if (fields.quit and not fields.key_enter_field)
 							or not pipeworks.may_configure(pos, sender) then
 						return
@@ -107,13 +107,13 @@ if pipeworks.enable_mese_tube then
 					inv:set_stack(listname, index, stack_copy)
 					return 0
 				end,
-				allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+				allow_metadata_inventory_take = function(pos, listname, index, _stack, player)
 					if not pipeworks.may_configure(pos, player) then return 0 end
 					local inv = core.get_meta(pos):get_inventory()
 					inv:set_stack(listname, index, ItemStack(""))
 					return 0
 				end,
-				allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+				allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, _to_index, count, player)
 					if not pipeworks.may_configure(pos, player) then return 0 end
 					local inv = core.get_meta(pos):get_inventory()
 

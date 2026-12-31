@@ -1,9 +1,13 @@
 local materials = xcompat.materials
 local S = core.get_translator("pipeworks")
 
-local straight = function(pos, node, velocity, stack) return {velocity} end
+local straight = function(_pos, _node, velocity, _stack)
+	return {velocity}
+end
 local steel_tex = "[combine:16x16^[noalpha^[colorize:#D3D3D3"
-if core.get_modpath("default") then steel_tex = "default_steel_block.png" end
+if core.get_modpath("default") then
+	steel_tex = "default_steel_block.png"
+end
 
 -- register an embedded tube
 function pipeworks.register_embedded_tube(nodename, opts)
@@ -40,7 +44,7 @@ function pipeworks.register_embedded_tube(nodename, opts)
 			},
 			priority = 50,
 			can_go = straight,
-			can_insert = function(pos, node, stack, direction)
+			can_insert = function(_pos, node, _stack, direction)
 				local dir = core.facedir_to_dir(node.param2)
 				return vector.equals(dir, direction) or vector.equals(vector.multiply(dir, -1), direction)
 			end

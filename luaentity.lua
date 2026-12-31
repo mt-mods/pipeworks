@@ -79,13 +79,34 @@ if pipeworks.use_real_entities then
 				z = math.floor(pos.z / 16)}
 	end
 
-	move_entities_globalstep_part1 = function(dtime)
+	local player_blocks = {}
+
+	local function update_player_blocks()
+		local players = core.get_connected_players()
+		local changed = #players ~= #player_blocks
+		for i, player in ipairs(players) do
+			local hash = core.hash_node_position(get_blockpos(player:get_pos()))
+			if player_blocks[i] ~= hash then
+				player_blocks[i] = hash
+				changed = true
+			end
+		end
+		for i = #player_blocks, #players + 1, -1 do
+			player_blocks[i] = nil
+		end
+		return changed
+	end
+
+	move_entities_globalstep_part1 = function(_dtime)
+		if not update_player_blocks() then
+			return
+		end
 		local active_block_range = tonumber(core.settings:get("active_block_range")) or 2
 		for key in pairs(active_blocks) do
 			active_blocks[key] = nil
 		end
-		for _, player in ipairs(core.get_connected_players()) do
-			local blockpos = get_blockpos(player:get_pos())
+		for _, hash in ipairs(player_blocks) do
+			local blockpos = core.get_position_from_hash(hash)
 			local minpx = blockpos.x - active_block_range
 			local minpy = blockpos.y - active_block_range
 			local minpz = blockpos.z - active_block_range
@@ -188,7 +209,9 @@ local entitydef_default = {
 		local master = self._attached_entities_master
 		local entity = self._attached_entities[index]
 		local ent = entity and entity.entity
-		if entity then entity.entity = nil end
+		if entity then
+			entity.entity = nil
+		end
 		if index == master then
 			self:_detach_all()
 			local newmaster
@@ -216,10 +239,10 @@ local entitydef_default = {
 		return self._id
 	end,
 	get_pos = function(self)
-		return vector.new(self._pos)
+		return vector.copy(self._pos)
 	end,
 	set_pos = function(self, pos)
-		self._pos = vector.new(pos)
+		self._pos = vector.copy(pos)
 		--for _, entity in pairs(self._attached_entities) do
 		--	if entity.entity then
 		--		entity.entity:set_pos(vector.add(self._pos, entity.offset))
@@ -232,20 +255,20 @@ local entitydef_default = {
 		end
 	end,
 	get_velocity = function(self)
-		return vector.new(self._velocity)
+		return vector.copy(self._velocity)
 	end,
 	set_velocity = function(self, velocity)
-		self._velocity = vector.new(velocity)
+		self._velocity = vector.copy(velocity)
 		local master = self._attached_entities_master
 		if master then
 			self._attached_entities[master].entity:set_velocity(self._velocity)
 		end
 	end,
 	get_acceleration = function(self)
-		return vector.new(self._acceleration)
+		return vector.copy(self._acceleration)
 	end,
 	set_acceleration = function(self, acceleration)
-		self._acceleration = vector.new(acceleration)
+		self._acceleration = vector.copy(acceleration)
 		local master = self._attached_entities_master
 		if master then
 			self._attached_entities[master].entity:set_acceleration(self._acceleration)
@@ -265,7 +288,7 @@ local entitydef_default = {
 		self._attached_entities[index] = {
 			name = name,
 			data = data,
-			offset = vector.new(offset),
+			offset = offset and vector.copy(offset) or vector.zero(),
 		}
 		self:_add_attached(index)
 		return index
@@ -290,7 +313,7 @@ end
 
 function luaentity.add_entity(pos, name)
 	if not luaentity.entities then
-		core.after(0, luaentity.add_entity, vector.new(pos), name)
+		core.after(0, luaentity.add_entity, vector.copy(pos), name)
 		return
 	end
 	local index = luaentity.entities_index
@@ -305,7 +328,7 @@ function luaentity.add_entity(pos, name)
 	local entity = {
 		name = name,
 		_id = index,
-		_pos = vector.new(pos),
+		_pos = vector.copy(pos),
 		_velocity = {x = 0, y = 0, z = 0},
 		_acceleration = {x = 0, y = 0, z = 0},
 		_attached_entities = {},

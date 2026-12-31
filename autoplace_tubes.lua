@@ -1,7 +1,15 @@
 -- autorouting for pneumatic tubes
 
+local tube_set = {}
+local tube_set_size = 0
+
 local function is_tube(nodename)
-	return pipeworks.table_contains(pipeworks.tubenodes, nodename)
+	local tubenodes = pipeworks.tubenodes
+	for i = tube_set_size + 1, #tubenodes do
+		tube_set[tubenodes[i]] = true
+		tube_set_size = i
+	end
+	return tube_set[nodename] == true
 end
 
 --a function for determining which side of the node we are on
@@ -36,8 +44,9 @@ local function nodeside(node, tubedir)
 end
 
 local vts = {0, 3, 1, 4, 2, 5}
-local tube_table = {[0] = 1, 2, 2, 4, 2, 4, 4, 5, 2, 3, 4, 6, 4, 6, 5, 7, 2, 4, 3, 6, 4, 5, 6, 7, 4, 6, 6, 8, 5, 7, 7, 9, 2, 4, 4, 5, 3, 6, 6, 7, 4, 6, 5, 7, 6, 8, 7, 9, 4, 5, 6, 7, 6, 7, 8, 9, 5, 7, 7, 9, 7, 9, 9, 10}
-local tube_table_facedirs = {[0] = 0, 0, 5, 0, 3, 4, 3, 0, 2, 0, 2, 0, 6, 4, 3, 0, 7, 12, 5, 12, 7, 4, 5, 5, 18, 20, 16, 0, 7, 4, 7, 0, 1, 8, 1, 1, 1, 13, 1, 1, 10, 8, 2, 2, 17, 4, 3, 6, 9, 9, 9, 9, 21, 13, 1, 1, 10, 10, 11, 2, 19, 4, 3, 0}
+-- indexed by the surroundings bitmask + 1
+local tube_table = {1, 2, 2, 4, 2, 4, 4, 5, 2, 3, 4, 6, 4, 6, 5, 7, 2, 4, 3, 6, 4, 5, 6, 7, 4, 6, 6, 8, 5, 7, 7, 9, 2, 4, 4, 5, 3, 6, 6, 7, 4, 6, 5, 7, 6, 8, 7, 9, 4, 5, 6, 7, 6, 7, 8, 9, 5, 7, 7, 9, 7, 9, 9, 10}
+local tube_table_facedirs = {0, 0, 5, 0, 3, 4, 3, 0, 2, 0, 2, 0, 6, 4, 3, 0, 7, 12, 5, 12, 7, 4, 5, 5, 18, 20, 16, 0, 7, 4, 7, 0, 1, 8, 1, 1, 1, 13, 1, 1, 10, 8, 2, 2, 17, 4, 3, 6, 9, 9, 9, 9, 21, 13, 1, 1, 10, 10, 11, 2, 19, 4, 3, 0}
 local function tube_autoroute(pos)
 	local active = {0, 0, 0, 0, 0, 0}
 	local nctr = core.get_node(pos)
@@ -92,8 +101,8 @@ local function tube_autoroute(pos)
 				s = s + 2^vts[i]
 			end
 		end
-		nctr.name = basename.."_"..tube_table[s]
-		nctr.param2 = tube_table_facedirs[s]
+		nctr.name = basename.."_"..tube_table[s + 1]
+		nctr.param2 = tube_table_facedirs[s + 1]
 	end
 	core.swap_node(pos, nctr)
 end
@@ -121,7 +130,7 @@ end
 -- (For example, one-way tubes.)
 -- Autoconnecting tubes will just revert back to their original state
 -- when they are updated.
-function pipeworks.on_rotate(pos, node, user, mode, new_param2)
+function pipeworks.on_rotate(pos, node, _user, _mode, new_param2)
 	node.param2 = new_param2
 	core.swap_node(pos, node)
 	pipeworks.scan_for_tube_objects(pos)

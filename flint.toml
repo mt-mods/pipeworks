@@ -1,0 +1,3 @@
+[linter]
+# globals of optional dependencies, which don't match their mod names
+globals = ["awards", "mcl_redstone", "mesecon"]
