@@ -250,7 +250,7 @@ local function punch_filter(data, filtpos, filtnode, msg)
 
 				          and (not fgroup                                        -- If there's a group filter,
 				               or (type(fgroup) == "string"                      --  it must be a string
-				                   and core.get_item_group(                  --  and it must match.
+				                   and core.get_item_group(                      --  and it must match.
 				                                stack:get_name(), fgroup) ~= 0))
 
 				          and (not fwear                                         -- If there's a wear filter:
@@ -267,7 +267,8 @@ local function punch_filter(data, filtpos, filtnode, msg)
 
 				          and (not fmetadata                                     -- If there's a metadata filter,
 				               or (type(fmetadata) == "string"                   --  it must be a string
-				                   and stack:get_meta():get_string("") == fmetadata))       --  and it must match.
+				                   and stack:get_meta():get_string("")           --  and the item metadata's string representation
+				                       == fmetadata))                            --  must match it.
 			end
 			if matches then
 				table.insert(sposes, spos)
