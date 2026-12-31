@@ -60,7 +60,9 @@ end
 
 if pipeworks.liquids.water then
 	pipeworks.liquid_texture = core.registered_nodes[pipeworks.liquids.water.flowing].tiles[1]
-	if type(pipeworks.liquid_texture) == "table" then pipeworks.liquid_texture = pipeworks.liquid_texture.name end
+	if type(pipeworks.liquid_texture) == "table" then
+		pipeworks.liquid_texture = pipeworks.liquid_texture.name
+	end
 else
 	pipeworks.liquid_texture = "blank.png"
 end
@@ -136,13 +138,13 @@ end
 -----------------------
 
 function pipeworks.facedir_to_top_dir(facedir)
-	return 	({[0] = vector.new( 0, 1, 0),
+	return 	({vector.new( 0, 1, 0),
 	                vector.new( 0, 0, 1),
 	                vector.new( 0, 0,-1),
 	                vector.new( 1, 0, 0),
 	                vector.new(-1, 0, 0),
 	                vector.new( 0,-1, 0)})
-		[math.floor(facedir / 4)]
+		[math.floor(facedir / 4) + 1]
 end
 
 function pipeworks.facedir_to_right_dir(facedir)
@@ -155,14 +157,14 @@ end
 local directions = {}
 pipeworks.directions = directions
 function directions.side_to_dir(side)
-	return ({[0] = vector.new(),
+	return ({vector.zero(),
 		vector.new( 0,  1,  0),
 		vector.new( 0, -1,  0),
 		vector.new( 1,  0,  0),
 		vector.new(-1,  0,  0),
 		vector.new( 0,  0,  1),
 		vector.new( 0,  0, -1)
-	})[side]
+	})[side + 1]
 end
 
 function directions.dir_to_side(dir)

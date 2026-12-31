@@ -25,7 +25,7 @@ core.register_node(voidname, {
 	is_ground_content = false,
 	_mcl_hardness=0.8,
 	tube = {
-		insert_object = function(pos, node, stack, direction)
+		insert_object = function(_pos, _node, _stack, _direction)
 			return ItemStack("")
 		end,
 		connect_sides = {left = 1, right = 1, front = 1, back = 1, top = 1, bottom = 1},
@@ -46,7 +46,7 @@ core.register_node(voidname, {
         pipeworks.scan_for_pipe_objects(pos)
         pipeworks.after_dig(pos)
     end,
-	on_metadata_inventory_put = function(pos, listname, index, stack, player)
+	on_metadata_inventory_put = function(pos, listname, index, _stack, _player)
 		core.get_meta(pos):get_inventory():set_stack(listname, index, ItemStack(""))
 	end,
     _update_formspec = function(pos)

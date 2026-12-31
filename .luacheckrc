@@ -17,5 +17,5 @@ read_globals = {
 	"screwdriver", "unified_inventory",
 	"i3", "mcl_experience", "awards",
 	"xcompat", "fakelib", "vizlib",
-	"mcl_redstone",
+	"mcl_redstone","mtt"
 }

@@ -1,0 +1,2 @@
+# Documentation is only needed in the repository, not in ContentDB releases
+/docs export-ignore

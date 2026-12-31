@@ -94,7 +94,7 @@ elseif core.get_modpath("hades_chests") then
 				old_on_construct(pos)
 				update_node_formspec(pos)
 			end,
-			on_receive_fields = function(pos, formname, fields, player)
+			on_receive_fields = function(pos, _formname, fields, player)
 				if not fields.quit and pipeworks.may_configure(pos, player) then
 					-- Pipeworks Switch
 					fs_helpers.on_receive_fields(pos, fields)
@@ -138,7 +138,7 @@ elseif core.get_modpath("hades_chests") then
 		end)
 
 		local override_protected = {
-			on_rightclick = function(pos, node, clicker)
+			on_rightclick = function(pos, _node, clicker)
 				local meta = core.get_meta(pos)
 				if has_locked_chest_privilege(meta, clicker) then
 					core.show_formspec(

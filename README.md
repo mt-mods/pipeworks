@@ -7,7 +7,7 @@
 This mod uses nodeboxes to supply a complete set of 3D pipes and tubes,
 along devices that work with them.
 
-See [the wiki](https://github.com/mt-mods/pipeworks/wiki/) for detailed
+See [the docs](https://github.com/mt-mods/pipeworks/tree/master/docs) for detailed
 information about usage of this mod.
 
 Unlike the previous version of this mod, these pipes are rounded, and when
@@ -34,14 +34,14 @@ automatic. The old file is then kept around but is not used at all.
 
 - Luanti/Minetest v5.10+
 - [`basic_materials`](https://github.com/mt-mods/basic_materials)
-- [`xcompat`](github.com/mt-mods/xcompat)
+- [`xcompat`](https://github.com/mt-mods/xcompat)
 - [`fakelib`](https://github.com/OgelGames/fakelib)
 
 ### Optional
 
 - MTG mods `default` and `screwdriver`
 - Hades mods `hades_core`, `hades_furnaces`, and `hades_chests`
-- Mineclone mods `mcl_mapgen_core`, `mcl_barrels`, `mcl_furnaces`, `mcl_experience`
+- Mineclone mods `mcl_mapgen_core`, `mcl_barrels`, `mcl_furnaces`, `mcl_blast_furnace`, `mcl_smoker`, `mcl_experience`
 - `mesecons`
 - `mesecons_mvps`
 - `digilines`
@@ -52,3 +52,4 @@ automatic. The old file is then kept around but is not used at all.
 - `i3`
 - `vizlib`
 - `mapgen`
+- `mtt` (for running the test suite)

@@ -1,7 +1,9 @@
 local luaentity = pipeworks.luaentity
 local enable_max_limit = core.settings:get_bool("pipeworks_enable_items_per_tube_limit")
 local max_tube_limit = tonumber(core.settings:get("pipeworks_max_items_per_tube")) or 30
-if enable_max_limit == nil then enable_max_limit = true end
+if enable_max_limit == nil then
+	enable_max_limit = true
+end
 
 if pipeworks.enable_item_tags then
 	local max_tag_length = tonumber(core.settings:get("pipeworks_max_item_tag_length")) or 32
@@ -12,7 +14,7 @@ if pipeworks.enable_item_tags then
 			tags = tags:split(",")
 		end
 		local sanitized = {}
-		for i, tag in ipairs(tags) do
+		for _, tag in ipairs(tags) do
 			if type(tag) == "string" then
 				tag = tag:gsub("[%s,]", "")  -- Remove whitespace and commas
 				tag = tag:gsub("%$%b%{%}", "")  -- Remove special ${key} values
@@ -28,7 +30,7 @@ if pipeworks.enable_item_tags then
 	end
 end
 
-function pipeworks.tube_item(pos, item)
+function pipeworks.tube_item(_pos, _item)
 	error("obsolete pipeworks.tube_item() called; change caller to use pipeworks.tube_inject_item() instead")
 end
 
@@ -48,7 +50,7 @@ function pipeworks.tube_inject_item(pos, start_pos, velocity, item, owner, tags)
 	local obj = luaentity.add_entity(pos, "pipeworks:tubed_item")
 	if obj then
 		obj:set_item(stack:to_string())
-		obj.start_pos = vector.new(start_pos)
+		obj.start_pos = start_pos and vector.copy(start_pos) or vector.zero()
 		obj:set_velocity(velocity)
 		obj.owner = owner
 		obj.tags = tags
@@ -67,30 +69,50 @@ local default_adjlist={{x=0,y=0,z=1},{x=0,y=0,z=-1},{x=0,y=1,z=0},{x=0,y=-1,z=0}
 function pipeworks.notvel(tbl, vel)
 	local tbl2={}
 	for _,val in ipairs(tbl) do
-		if val.x ~= -vel.x or val.y ~= -vel.y or val.z ~= -vel.z then table.insert(tbl2, val) end
+		if val.x ~= -vel.x or val.y ~= -vel.y or val.z ~= -vel.z then
+			table.insert(tbl2, val)
+		end
 	end
 	return tbl2
 end
 
-local tube_item_count = {}
+local adjlist_cache = {}
 
-core.register_globalstep(function(dtime)
-	if not luaentity.entities then
-		return
+local function get_adjlist(pos)
+	local str = core.get_meta(pos):get_string("adjlist")
+	local adjlist = adjlist_cache[str]
+	if not adjlist then
+		adjlist = core.deserialize(str) or default_adjlist
+		adjlist_cache[str] = adjlist
 	end
-	tube_item_count = {}
-	for _, entity in pairs(luaentity.entities) do
-		if entity.name == "pipeworks:tubed_item" then
-			local h = core.hash_node_position(vector.round(entity._pos))
-			tube_item_count[h] = (tube_item_count[h] or 0) + 1
+	return adjlist
+end
+
+local tube_item_count
+
+local function get_tube_item_count(pos)
+	if not tube_item_count then
+		tube_item_count = {}
+		for _, entity in pairs(luaentity.entities) do
+			if entity.name == "pipeworks:tubed_item" then
+				local h = core.hash_node_position(vector.round(entity._pos))
+				tube_item_count[h] = (tube_item_count[h] or 0) + 1
+			end
 		end
 	end
-end)
+	return tube_item_count[core.hash_node_position(pos)] or 0
+end
+
+if enable_max_limit then
+	core.register_globalstep(function(_dtime)
+		tube_item_count = nil
+	end)
+end
 
 
 
 -- tube overload mechanism:
--- when the tube's item count (tracked in the above tube_item_count table)
+-- when the tube's item count (from get_tube_item_count() above)
 -- exceeds the limit configured per tube, replace it with a broken one.
 
 function pipeworks.break_tube(pos)
@@ -102,10 +124,9 @@ function pipeworks.break_tube(pos)
 	pipeworks.scan_for_tube_objects(pos)
 end
 
-local crunch_tube = function(pos, cnode, cmeta)
+local crunch_tube = function(pos, _cnode, _cmeta)
 	if enable_max_limit then
-		local h = core.hash_node_position(pos)
-		local itemcount = tube_item_count[h] or 0
+		local itemcount = get_tube_item_count(pos)
 		if itemcount > max_tube_limit then
 			pipeworks.logger("Warning - a tube at "..core.pos_to_string(pos).." broke due to too many items ("..itemcount..")")
 			pipeworks.break_tube(pos)
@@ -117,7 +138,7 @@ end
 
 -- compatibility behaviour for the existing can_go() callbacks,
 -- which can only specify a list of possible positions.
-local function go_next_compat(pos, cnode, cmeta, cycledir, vel, stack, owner, tags)
+local function go_next_compat(pos, cnode, _cmeta, cycledir, vel, stack, owner, tags)
 	local next_positions = {}
 	local max_priority = 0
 	local can_go
@@ -126,10 +147,7 @@ local function go_next_compat(pos, cnode, cmeta, cycledir, vel, stack, owner, ta
 	if def and def.tube and def.tube.can_go then
 		can_go = def.tube.can_go(pos, cnode, vel, stack, tags)
 	else
-		local adjlist_string = core.get_meta(pos):get_string("adjlist")
-		local adjlist = core.deserialize(adjlist_string) or default_adjlist -- backward compat: if not found, use old behavior: all directions
-
-		can_go = pipeworks.notvel(adjlist, vel)
+		can_go = pipeworks.notvel(get_adjlist(pos), vel)
 	end
 	-- can_go() is expected to return an array-like table of candidate offsets.
 	-- for each one, look at the node at that offset and determine if it can accept the item.
@@ -344,7 +362,7 @@ luaentity.register_entity("pipeworks:tubed_item", {
 		end
 	end,
 
-	on_step = function(self, dtime)
+	on_step = function(self, _dtime)
 		local pos = self:get_pos()
 		if self.start_pos == nil then
 			self.start_pos = vector.round(pos)
@@ -409,9 +427,6 @@ luaentity.register_entity("pipeworks:tubed_item", {
 		if not found_next then
 			if pipeworks.drop_on_routing_fail or not tube_present or
 					core.get_item_group(rev_node.name,"tube") ~= 1 then
-				-- Using add_item instead of item_drop since this makes pipeworks backward
-				-- compatible with Minetest 0.4.13.
-				-- Using item_drop here makes Minetest 0.4.13 crash.
 				local dropped_item = core.add_item(self.start_pos, stack)
 				if dropped_item then
 					dropped_item:set_velocity(vector.multiply(velocity, 5))

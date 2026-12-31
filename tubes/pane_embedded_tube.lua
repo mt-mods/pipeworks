@@ -1,6 +1,8 @@
 local S = core.get_translator("pipeworks")
 
-local straight = function(pos, node, velocity, stack) return {velocity} end
+local straight = function(_pos, _node, velocity, _stack)
+	return {velocity}
+end
 
 local pane_box = {
 	type = "fixed",
@@ -9,9 +11,6 @@ local pane_box = {
 		{ -8/16, -8/16, -1/16, 8/16, 8/16, 1/16 } -- pane
 	}
 }
-
-local texture_alpha_mode = core.features.use_texture_alpha_string_modes
-	and "clip" or true
 
 core.register_node("pipeworks:steel_pane_embedded_tube", {
 	drawtype = "nodebox",
@@ -24,7 +23,7 @@ core.register_node("pipeworks:steel_pane_embedded_tube", {
 		pipeworks.make_tube_tile("pipeworks_pane_embedded_tube_ends.png"),
 		pipeworks.make_tube_tile("pipeworks_pane_embedded_tube_ends.png"),
 	},
-	use_texture_alpha = texture_alpha_mode,
+	use_texture_alpha = "clip",
 	node_box = pane_box,
 	selection_box = pane_box,
 	collision_box = pane_box,
@@ -41,7 +40,7 @@ core.register_node("pipeworks:steel_pane_embedded_tube", {
 		connect_sides = {front = 1, back = 1,},
 		priority = 50,
 		can_go = straight,
-		can_insert = function(pos, node, stack, direction)
+		can_insert = function(_pos, node, _stack, direction)
 			local dir = core.facedir_to_dir(node.param2)
 			return vector.equals(dir, direction) or vector.equals(vector.multiply(dir, -1), direction)
 		end,

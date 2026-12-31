@@ -137,6 +137,7 @@ local function set_tube(pos, channel, cr)
 	local tube = tube_db[hash]
 	if tube then
 		if tube.channel ~= channel or tube.cr ~= cr then
+			receiver_cache[tube.channel] = nil
 			tube.channel = channel
 			tube.cr = cr
 			save_tube(hash)
@@ -154,7 +155,7 @@ local function get_receivers(pos, channel)
 		return cache[hash]
 	end
 	local receivers = {}
-	for key, val in pairs(tube_db) do
+	for _, val in pairs(tube_db) do
 		if val.cr == 1 and val.channel == channel and not vector.equals(val, pos) then
 			core.load_area(val)
 			local node_name = core.get_node(val).name
@@ -244,7 +245,7 @@ local function receive_fields(pos, _, fields, sender)
 	update_meta(meta)
 end
 
-local function can_go(pos, node, velocity, stack)
+local function can_go(pos, _node, velocity, stack)
 	velocity.x = 0
 	velocity.y = 0
 	velocity.z = 0

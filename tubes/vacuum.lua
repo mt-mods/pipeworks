@@ -41,7 +41,7 @@ local function repair_tube(pos, was_node)
 	set_timer(pos)
 end
 
-local function show_area(pos, node, player)
+local function show_area(pos, _node, player)
 	if not player or player:get_wielded_item():get_name() ~= "" then
 		-- Only show area when using an empty hand
 		return
@@ -64,7 +64,7 @@ if pipeworks.enable_sand_tube then
 				on_repair = repair_tube,
 			},
 			on_construct = set_timer,
-			on_timer = function(pos, elapsed)
+			on_timer = function(pos, _elapsed)
 				vacuum(pos, 2)
 				set_timer(pos)
 			end,
@@ -98,7 +98,7 @@ if pipeworks.enable_mese_sand_tube then
 				meta:set_string("infotext", S("Adjustable Vacuuming Tube (@1m)", 2))
 				set_timer(pos)
 			end,
-			on_timer = function(pos, elapsed)
+			on_timer = function(pos, _elapsed)
 				local radius = core.get_meta(pos):get_int("dist")
 				vacuum(pos, radius)
 				set_timer(pos)

@@ -26,7 +26,7 @@ smoker_groups_active["not_in_creative_inventory"] = 1
 
 
 -- a hack to give the exp to fake players it's be dropped instead added to (fake) player inv
-local function give_xp(pos, player)
+local function give_xp(pos, _player)
    local meta = core.get_meta(pos)
    local dir = vector.divide(core.facedir_to_dir(core.get_node(pos).param2), -1.95)
    local xp = meta:get_int("xp")
@@ -50,7 +50,7 @@ override.tiles = {
 override.groups = furnace_groups
 
 override.tube = {
-   insert_object = function(pos, node, stack, direction)
+   insert_object = function(pos, _node, stack, direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       local timer = core.get_node_timer(pos)
@@ -63,7 +63,7 @@ override.tube = {
 	 return inv:add_item("src", stack)
       end
    end,
-   can_insert = function(pos,node,stack,direction)
+   can_insert = function(pos,_node,stack,direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       if direction.y == 1 then
@@ -88,7 +88,7 @@ override.after_dig_node = function(pos, oldnode, oldmetadata, digger)
    pipeworks.after_dig(pos)
 end
 
-override.on_metadata_inventory_take = function(pos, listname, index, stack, player)
+override.on_metadata_inventory_take = function(pos, listname, _index, stack, player)
    if listname == "dst" then
       if stack:get_name() == "mcl_core:iron_ingot" then
 	 awards.unlock(player:get_player_name(), "mcl:acquireIron")
@@ -116,7 +116,7 @@ override_active.tiles = {
 override_active.groups = furnace_groups_active
 
 override_active.tube = {
-   insert_object = function(pos,node,stack,direction)
+   insert_object = function(pos,_node,stack,direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       local timer = core.get_node_timer(pos)
@@ -129,7 +129,7 @@ override_active.tube = {
 	 return inv:add_item("src", stack)
       end
    end,
-   can_insert = function(pos, node, stack, direction)
+   can_insert = function(pos, _node, stack, direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       if direction.y == 1 then
@@ -159,7 +159,7 @@ override_blast_furnace.tiles = {
 override_blast_furnace.groups = blast_furnace_groups
 
 override_blast_furnace.tube = {
-   insert_object = function(pos, node, stack, direction)
+   insert_object = function(pos, _node, stack, direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       local timer = core.get_node_timer(pos)
@@ -172,7 +172,7 @@ override_blast_furnace.tube = {
 	 return inv:add_item("src", stack)
       end
    end,
-   can_insert = function(pos,node,stack,direction)
+   can_insert = function(pos,_node,stack,direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       if direction.y == 1 then
@@ -197,7 +197,7 @@ override_blast_furnace.after_dig_node = function(pos, oldnode, oldmetadata, digg
    pipeworks.after_dig(pos)
 end
 
-override_blast_furnace.on_metadata_inventory_take = function(pos, listname, index, stack, player)
+override_blast_furnace.on_metadata_inventory_take = function(pos, listname, _index, stack, player)
    -- Award smelting achievements
    if listname == "dst" then
       if stack:get_name() == "mcl_core:iron_ingot" then
@@ -227,7 +227,7 @@ override_blast_active.tiles = {
 override_blast_active.groups = blast_furnace_groups_active
 
 override_blast_active.tube = {
-   insert_object = function(pos,node,stack,direction)
+   insert_object = function(pos,_node,stack,direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       local timer = core.get_node_timer(pos)
@@ -240,7 +240,7 @@ override_blast_active.tube = {
 	 return inv:add_item("src", stack)
       end
    end,
-   can_insert = function(pos, node, stack, direction)
+   can_insert = function(pos, _node, stack, direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       if direction.y == 1 then
@@ -270,7 +270,7 @@ override_smoker.tiles = {
 override_smoker.groups = smoker_groups
 
 override_smoker.tube = {
-   insert_object = function(pos, node, stack, direction)
+   insert_object = function(pos, _node, stack, direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       local timer = core.get_node_timer(pos)
@@ -283,7 +283,7 @@ override_smoker.tube = {
 	 return inv:add_item("src", stack)
       end
    end,
-   can_insert = function(pos,node,stack,direction)
+   can_insert = function(pos,_node,stack,direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       if direction.y == 1 then
@@ -308,7 +308,7 @@ override_smoker.after_dig_node = function(pos, oldnode, oldmetadata, digger)
    pipeworks.after_dig(pos)
 end
 
-override_smoker.on_metadata_inventory_take = function(pos, listname, index, stack, player)
+override_smoker.on_metadata_inventory_take = function(pos, listname, _index, stack, player)
    -- Award fish achievements
    if listname == "dst" then
       if stack:get_name() == "mcl_fishing:fish_cooked" then
@@ -338,7 +338,7 @@ override_smoker_active.tiles = {
 override_smoker_active.groups = smoker_groups_active
 
 override_smoker_active.tube = {
-   insert_object = function(pos,node,stack,direction)
+   insert_object = function(pos,_node,stack,direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       local timer = core.get_node_timer(pos)
@@ -351,7 +351,7 @@ override_smoker_active.tube = {
 	 return inv:add_item("src", stack)
       end
    end,
-   can_insert = function(pos, node, stack, direction)
+   can_insert = function(pos, _node, stack, direction)
       local meta = core.get_meta(pos)
       local inv = meta:get_inventory()
       if direction.y == 1 then

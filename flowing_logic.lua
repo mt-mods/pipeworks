@@ -17,7 +17,9 @@ pipeworks.check_for_liquids = function(pos)
 	for i =1,6 do
 		local name = core.get_node(coords[i]).name
 		if name and pipeworks.fluid_types[name] then
-			if finite then core.remove_node(coords[i]) end
+			if finite then
+				core.remove_node(coords[i])
+			end
 			return pipeworks.fluid_types[name]
 		end
 	end
@@ -111,7 +113,7 @@ pipeworks.spigot_check = function(pos, node)
 	end
 end
 
-pipeworks.fountainhead_check = function(pos, node)
+pipeworks.fountainhead_check = function(pos, _node)
 	local abovename = core.get_node({x=pos.x,y=pos.y+1,z=pos.z}).name
 	if abovename and (abovename == "air" or abovename == pipeworks.liquids.water.flowing or abovename == pipeworks.liquids.water.source) then
 		local fountainhead_name = core.get_node(pos).name

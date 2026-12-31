@@ -49,7 +49,8 @@ function fs_helpers.cycling_button(meta, base, key, values)
 	local current_value = meta:get_int(key)
 	local next_value = (current_value + 1) % #values
 	local v = values[current_value + 1]
-	local texture, addopts, text = "", ""
+	local text
+	local texture, addopts = "", ""
 	if type(v) == "table" then
 		-- Caller wants an image button
 		texture = v.texture and (v.texture..";") or ""
@@ -83,7 +84,7 @@ end
 function fs_helpers.player_inv(x, y)
 	local fs = {}
 	if has_i3 then
-		local y = i3.settings.legacy_inventory and y or y + 0.3125
+		y = i3.settings.legacy_inventory and y or y + 0.3125
 		local w = i3.settings.legacy_inventory and 8 or 9
 		local space = i3.settings.legacy_inventory and 0.25 or 0.09375
 		insert(fs, "style_type[box;colors=#77777710,#77777710,#777,#777]")
@@ -94,7 +95,7 @@ function fs_helpers.player_inv(x, y)
 		insert(fs, "list[current_player;main;"..x..","..y..";"..w..",1;]")
 		insert(fs, ("list[current_player;main;"..x..",%f;%f,4;%f]"):format(y + 1.15, w, w))
 	elseif has_mcl then
-		local y = y + 0.3125
+		y = y + 0.3125
 		local space = 0.09375
 		for i=0, 2 do
 			for j=0, 8 do

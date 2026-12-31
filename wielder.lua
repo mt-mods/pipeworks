@@ -45,6 +45,10 @@ local function wielder_action(def, pos, node, index)
 	if not wield_index and not def.wield_hand then
 		return
 	end
+	if def.eject_drops and inv:get_size("main") == 0 then
+		-- Some old node breakers are missing the inventory used for drops
+		inv:set_size("main", 32)
+	end
 	local dir = core.facedir_to_dir(node.param2)
 	local fakeplayer = fakelib.create_player({
 		name = meta:get_string("owner"),
@@ -62,7 +66,8 @@ local function wielder_action(def, pos, node, index)
 	}
 	def.action(fakeplayer, pointed)
 	if def.eject_drops then
-		for i, stack in ipairs(inv:get_list("main")) do
+		-- The inventory won't exist if the action removed this node
+		for i, stack in ipairs(inv:get_list("main") or {}) do
 			if not stack:is_empty() then
 				pipeworks.tube_inject_item(pos, pos, dir, stack)
 				inv:set_stack("main", i, ItemStack(""))
@@ -159,13 +164,13 @@ function pipeworks.register_wielder(def)
 					local inv = core.get_meta(pos):get_inventory()
 					return inv:room_for_item(def.wield_inv.name, stack)
 				end,
-				insert_object = function(pos, node, stack)
+				insert_object = function(pos, _node, stack)
 					local inv = core.get_meta(pos):get_inventory()
 					return inv:add_item(def.wield_inv.name, stack)
 				end,
 				input_inventory = def.wield_inv.name,
 				connect_sides = def.connect_sides,
-				can_remove = function(pos, node, stack)
+				can_remove = function(_pos, _node, stack)
 					return stack:get_count()
 				end,
 			},
@@ -188,7 +193,7 @@ function pipeworks.register_wielder(def)
 				core.set_node(pos, node)
 				core.get_meta(pos):set_string("owner", placer:get_player_name())
 			end,
-			after_dig_node = function(pos, oldnode, oldmetadata, digger)
+			after_dig_node = function(pos, _oldnode, oldmetadata, _digger)
 				for _,stack in ipairs(oldmetadata.inventory[def.wield_inv.name] or {}) do
 					if not stack:is_empty() then
 						core.add_item(pos, stack)
@@ -197,15 +202,15 @@ function pipeworks.register_wielder(def)
 				pipeworks.scan_for_tube_objects(pos)
 			end,
 			on_rotate = pipeworks.on_rotate,
-			allow_metadata_inventory_put = function(pos, listname, index, stack, player)
+			allow_metadata_inventory_put = function(pos, _listname, _index, stack, player)
 				if not pipeworks.may_configure(pos, player) then return 0 end
 				return stack:get_count()
 			end,
-			allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+			allow_metadata_inventory_take = function(pos, _listname, _index, stack, player)
 				if not pipeworks.may_configure(pos, player) then return 0 end
 				return stack:get_count()
 			end,
-			allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+			allow_metadata_inventory_move = function(pos, _from_list, _from_index, _to_list, _to_index, count, player)
 				if not pipeworks.may_configure(pos, player) then return 0 end
 				return count
 			end,
