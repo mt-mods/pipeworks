@@ -16,6 +16,50 @@ Note: This may be incomplete and can change at any time.
 * `pipeworks.after_dig(pos)`
 * `pipeworks.after_place(pos)`
 
+### Register an embedded tube
+
+After loading Pipeworks as a dependency, call
+`pipeworks.register_embedded_tube(nodename, opts)` from your mod. For example,
+if your mod is named `example` and provides a brass sheet and texture:
+
+```lua
+pipeworks.register_embedded_tube("example:brass_tube", {
+	description = "Brass embedded tube",
+	base_texture = "example_brass.png",
+	base_ingredient = "example:brass_sheet",
+})
+```
+
+The helper registers both the node and a recipe with eight copies of
+`base_ingredient` surrounding one `pipeworks:tube_1`. It uses `base_texture`
+on all faces and overlays the tube connections on the front and back.
+Items travel straight through along that axis. Rotate the node to change
+which two sides connect.
+
+See [the built-in steel example](../../tubes/embedded_tube.lua).
+
+### Look up a teleport tube
+
+The [teleport tube API](../../tubes/teleport.lua) is available only when
+teleport tubes are enabled. Given a node position `pos`, use the API's own
+hash function to look up its entry:
+
+```lua
+local function tube_channel(pos)
+	local tp = pipeworks.tptube
+	if not tp then return nil end
+	local entry = tp.get_db()[tp.hash(pos)]
+	if not entry then return nil end
+	return entry.channel, entry.cr == 1
+end
+```
+
+This example returns the channel and whether the tube can receive, or
+`nil` if the API or entry is absent. Compare `cr` explicitly with `1`
+because Lua treats the send-only value `0` as true. Treat the table from
+`get_db()` as read-only. It is the live database, and editing it directly
+skips persistence and receiver cache updates.
+
 ## Tube definition in node definition
 *(incomplete)*
 ```lua
